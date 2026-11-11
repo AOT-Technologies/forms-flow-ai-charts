@@ -9,7 +9,7 @@ main() {
     displayPrompts
 
     # Make sure all prompts have been answered
-    checkEmptyInput $is_from_registry $domain_name $namespace $is_premium $is_latest_release $classname $analytics_subdomain
+    checkEmptyInput $is_from_registry $domain_name $namespace $is_premium $is_latest_release $classname $analytics_subdomain $formsflow_version
 
     if [[ $is_premium =~ ^[Yy]$ ]]; then
         # Get username and access token for premium users
@@ -57,7 +57,7 @@ runHelmInstall() {
                 helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.subFilterHost=forms-flow-web-$namespace.$domain_name --set ingress.hosts[0].host=form--set redash.multiOrg=true -flow-analytics-$namespace.$domain_name --set ingress.tls[0].secretName="forms-flow-analytics-$namespace.$domain_name-tls" --set ingress.tls[0].hosts[0]="forms-flow-analytics-$namespace.$domain_name" --set ingress.hosts[0].paths[0]="/" -n $namespace --version $version_ff_analytics
              fi
             fi
-            helm upgrade --install forms-flow-idm ../charts/forms-flow-idm  --set keycloak.ingress.hostname=forms-flow-idm-$namespace.$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set keycloak.ingress.ingressClassName=$classname -n $namespace --version $version_ff_idm
+            helm upgrade --install forms-flow-idm ../charts/forms-flow-idm  --set keycloak.ingress.hostname=forms-flow-idm-$namespace.$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set keycloak.ingress.ingressClassName=$classname --set keycloak.customizations.image.tag=$formsflow_version -n $namespace --version $version_ff_idm
             helm upgrade --install forms-flow-forms ../charts/forms-flow-forms --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set ingress.tls=true -n $namespace --version $version_ff_forms
             helm upgrade --install forms-flow-api ../charts/forms-flow-api --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-webapi-ee -n $namespace --version $version_ff_api
             helm upgrade --install forms-flow-bpm ../charts/forms-flow-bpm --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-bpm-ee --set camunda.websocket.securityOrigin=https://forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-bpm-ee -n $namespace --version $version_ff_bpm
@@ -80,7 +80,7 @@ runHelmInstall() {
                 helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.subFilterHost=forms-flow-web-$namespace.$domain_name --set ingress.hosts[0].host=forms-flow-web-$namespace.$domain_name --set redash.multiOrg=true -flow-analytics-$namespace.$domain_name --set ingress.tls[0].secretName="forms-flow-web-$namespace.$domain_name-tls" --set ingress.tls[0].hosts[0]="forms-flow-web-$namespace.$domain_name" --set ingress.hosts[0].paths[0]="/" -n $namespace --version $version_ff_analytics
              fi
             fi
-            helm upgrade --install forms-flow-idm ../charts/forms-flow-idm  --set keycloak.ingress.hostname=forms-flow-idm-$namespace.$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set keycloak.ingress.ingressClassName=$classname -n $namespace --version $version_ff_idm
+            helm upgrade --install forms-flow-idm ../charts/forms-flow-idm  --set keycloak.ingress.hostname=forms-flow-idm-$namespace.$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set keycloak.ingress.ingressClassName=$classname --set keycloak.customizations.image.tag=$formsflow_version -n $namespace --version $version_ff_idm
             helm upgrade --install forms-flow-forms ../charts/forms-flow-forms --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set ingress.tls=true -n $namespace --version $version_ff_forms
             helm upgrade --install forms-flow-api ../charts/forms-flow-api --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-webapi-ee -n $namespace --version $version_ff_api
             helm upgrade --install forms-flow-bpm ../charts/forms-flow-bpm --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-bpm-ee --set camunda.websocket.securityOrigin=https://forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-bpm-ee -n $namespace --version $version_ff_bpm
@@ -93,14 +93,9 @@ runHelmInstall() {
         # The Community Edition realm is not hardened yet: it has one shared Keycloak client, and that
         # client's secret is published in the formsflow.ai repositories.
         ce_client_secret="e4bdbd25-1467-4f7f-b993-bc4b1944c943"
-        printf "
-WARNING: The Community Edition still uses a published Keycloak client secret, and its
-"
-        printf "service account can administer the whole realm. Anyone who can reach this Keycloak can take
-"
-        printf "it over. Do not expose this installation to a network you do not trust.
-
-"
+        printf "\nWARNING: The Community Edition still uses a published Keycloak client secret, and its\n"
+        printf "service account can administer the whole realm. Anyone who can reach this Keycloak can take\n"
+        printf "it over. Do not expose this installation to a network you do not trust.\n\n"
         # Optional components for open-source users
         helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true --set edition=ce --set forms-flow-bpm.clientsecret=$ce_client_secret -n $namespace --version $version_ff_ai
         read -p "Include forms-flow-analytics? (y/n):" include_analytics
@@ -118,7 +113,7 @@ WARNING: The Community Edition still uses a published Keycloak client secret, an
             helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-analytics-$namespace.$domain_name -n $namespace --version $version_ff_analytics
            fi
          fi
-	    helm upgrade --install forms-flow-idm ../charts/forms-flow-idm  --set keycloak.ingress.hostname=forms-flow-idm-$namespace.$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set keycloak.ingress.ingressClassName=$classname -n $namespace --version $version_ff_idm
+	    helm upgrade --install forms-flow-idm ../charts/forms-flow-idm  --set keycloak.ingress.hostname=forms-flow-idm-$namespace.$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set keycloak.ingress.ingressClassName=$classname --set keycloak.customizations.image.tag=$formsflow_version --set edition=ce -n $namespace --version $version_ff_idm
         helm upgrade --install forms-flow-forms ../charts/forms-flow-forms --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set ingress.tls=true -n $namespace --version $version_ff_forms
         helm upgrade --install forms-flow-api ../charts/forms-flow-api --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set ingress.tls=true -n $namespace --version $version_ff_api
 	    helm upgrade --install forms-flow-bpm ../charts/forms-flow-bpm --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set ingress.tls=true --set camunda.websocket.securityOrigin=https://forms-flow-web-$namespace.$domain_name -n $namespace --version $version_ff_bpm
@@ -194,6 +189,8 @@ displayPrompts() {
     read -p "Please enter the ingress class name (ex: formsflow):" classname
     read -p "Is this a premium installation? (y/n):" is_premium
     read -p "Use the latest version release? (y) or stable release (n):" is_latest_release
+    # Keycloak gets its realm, themes and extensions from the keycloak-customizations image of this version.
+    read -p "Please enter the formsflow.ai version to install (ex: v8.4.0):" formsflow_version
     analytics_subdomain="forms-flow-web"
 }
 
@@ -207,7 +204,7 @@ checkdirectory() {
 }
 
 checkEmptyInput() {
-    if [ ! ${#} = 7 ]; then
+    if [ ! ${#} = 8 ]; then
         echo "Please provide input for all prompts."
         exit 2
     fi

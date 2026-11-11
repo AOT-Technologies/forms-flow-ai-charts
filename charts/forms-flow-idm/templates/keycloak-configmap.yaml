@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "forms-flow-idm.keycloak.fullname" . }}-env-vars
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "forms-flow-idm.keycloak.labels" . | nindent 4 }}
+data:
+  KC_BOOTSTRAP_ADMIN_USERNAME: {{ .Values.keycloak.auth.adminUser | quote }}
+  KC_DB: postgres
+  KC_DB_URL_HOST: {{ .Values.keycloak.externalDatabase.host | quote }}
+  KC_DB_URL_PORT: {{ .Values.keycloak.externalDatabase.port | quote }}
+  KC_DB_URL_DATABASE: {{ .Values.keycloak.externalDatabase.database | quote }}
+  KC_DB_USERNAME: {{ .Values.keycloak.externalDatabase.user | quote }}
+  KC_HTTP_ENABLED: "true"
+  KC_HTTP_PORT: "8080"
+  KC_HTTP_RELATIVE_PATH: {{ include "forms-flow-idm.keycloak.path" . | default "/" | quote }}
+  KC_PROXY_HEADERS: {{ .Values.keycloak.proxyHeaders | quote }}
+  KC_HOSTNAME: {{ include "forms-flow-idm.keycloak.publicUrl" . | trimSuffix "/" | quote }}
+  KC_HOSTNAME_STRICT: "false"
+  KC_HEALTH_ENABLED: "true"
+  {{- if not .Values.keycloak.cache.enabled }}
+  KC_CACHE: local
+  {{- end }}
+  # Kept from earlier versions of this chart: Keycloak's public URL.
+  KEYCLOAK_HOSTNAME: {{ include "forms-flow-idm.keycloak.publicUrl" . | quote }}

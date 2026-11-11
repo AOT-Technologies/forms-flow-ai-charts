@@ -1,0 +1,214 @@
+{{- $edition := include "forms-flow-idm.edition" . }}
+{{- $path := include "forms-flow-idm.keycloak.path" . }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "forms-flow-idm.keycloak.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "forms-flow-idm.keycloak.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.keycloak.replicas }}
+  revisionHistoryLimit: 10
+  podManagementPolicy: Parallel
+  serviceName: {{ include "forms-flow-idm.keycloak.fullname" . }}-headless
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels: {{- include "forms-flow-idm.keycloak.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "forms-flow-idm.keycloak.labels" . | nindent 8 }}
+      annotations:
+        checksum/configmap-env-vars: {{ include (print $.Template.BasePath "/keycloak-configmap.yaml") . | sha256sum }}
+        checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        {{- with .Values.keycloak.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "forms-flow-idm.keycloak.fullname" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.keycloak.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      {{- with .Values.keycloak.podSecurityContext }}
+      securityContext: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.keycloak.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.keycloak.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.keycloak.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        # Copies the formsflow.ai realm, themes and extensions to where Keycloak reads them.
+        - name: formsflow-customizations
+          image: {{ include "forms-flow-idm.customizations.image" . }}
+          imagePullPolicy: {{ .Values.keycloak.customizations.image.pullPolicy }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              mkdir -p /out/themes /out/import /out/providers
+              cp -rf /custom/imports/. /out/import/
+              if [ -d /custom/themes ]; then cp -rf /custom/themes/. /out/themes/; fi
+              if [ -d /custom/providers ]; then cp -rf /custom/providers/. /out/providers/; fi
+              if [ -f /out/import/formsflow-ai-realm.json ]; then
+                mv -f /out/import/formsflow-ai-realm.json /out/import/forms-flow-ai-realm.json
+              fi
+          volumeMounts:
+            - name: customizations
+              mountPath: /out
+      containers:
+        - name: keycloak
+          image: {{ printf "%s/%s:%s" .Values.keycloak.image.registry .Values.keycloak.image.repository .Values.keycloak.image.tag }}
+          imagePullPolicy: {{ .Values.keycloak.image.pullPolicy }}
+          {{- with .Values.keycloak.containerSecurityContext }}
+          securityContext: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              # Refuse to start with a client secret that is missing or was published in an earlier release.
+              # Keycloak keeps the text of an unset ${NAME} placeholder as the secret, so without this check
+              # every installation that forgets a variable would share one secret.
+              if [ "${FORMSFLOW_EDITION:-ee}" = "ce" ]; then
+                echo "WARNING: Community Edition: the realm in this image still has a published client secret." >&2
+              else
+                for name in KEYCLOAK_BPM_CLIENT_SECRET KEYCLOAK_WEBAPI_CLIENT_SECRET KEYCLOAK_GATEWAY_CLIENT_SECRET KEYCLOAK_MCP_CLIENT_SECRET; do
+                  case "${!name:-}" in
+                    "")
+                      echo "ERROR: $name is not set. It comes from the Secret {{ .Values.formsflow.keycloakClientsSecret }} of the forms-flow-ai chart." >&2
+                      exit 1 ;;
+                    e4bdbd25-1467-4f7f-b993-bc4b1944c943|786001d6-68a8-4519-903c-bc5b5a870d68)
+                      echo "ERROR: $name is a client secret that was published in an earlier release." >&2
+                      echo "       Replace it in the Secret {{ .Values.formsflow.keycloakClientsSecret }}." >&2
+                      exit 1 ;;
+                  esac
+                done
+                # The realm builds its redirect URIs from these. Keycloak stops on a bad one without naming it.
+                for name in FORMSFLOW_WEB_URL FORMSFLOW_BPM_URL FORMSFLOW_ANALYTICS_URL MCP_OIDC_BASE_URL; do
+                  value="${!name:-}"
+                  value="${value%/}"
+                  if [ -z "$value" ] && { [ "$name" = "FORMSFLOW_ANALYTICS_URL" ] || [ "$name" = "MCP_OIDC_BASE_URL" ]; }; then
+                    unset "$name"   # optional: the realm falls back to a localhost URL
+                    continue
+                  fi
+                  if [[ ! "$value" =~ ^https?://[^*{}[:space:]]+$ ]]; then
+                    echo "ERROR: $name must be a public http(s) URL of this installation, with no wildcard. Got: '$value'" >&2
+                    exit 1
+                  fi
+                  export "$name=$value"
+                done
+              fi
+              exec /opt/keycloak/bin/kc.sh {{ ternary "start" "start-dev" .Values.keycloak.production }} --import-realm {{ .Values.keycloak.extraArgs }}
+          env:
+            - name: FORMSFLOW_EDITION
+              value: {{ $edition | quote }}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "forms-flow-idm.keycloak.adminSecretName" . }}
+                  key: {{ .Values.keycloak.auth.passwordSecretKey }}
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "forms-flow-idm.keycloak.databaseSecretName" . }}
+                  key: {{ .Values.keycloak.externalDatabase.existingSecretPasswordKey }}
+            # Keycloak fills the ${NAME} placeholders of the imported realm from these, once, when it
+            # creates the realm. Each service client needs its secret here.
+            {{- range $name := list "KEYCLOAK_BPM_CLIENT_SECRET" "KEYCLOAK_WEBAPI_CLIENT_SECRET" "KEYCLOAK_GATEWAY_CLIENT_SECRET" "KEYCLOAK_MCP_CLIENT_SECRET" }}
+            - name: {{ $name }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.formsflow.keycloakClientsSecret | quote }}
+                  key: {{ $name }}
+                  optional: {{ eq $edition "ce" }}
+            {{- end }}
+            # Public URLs, as a browser reaches them. They become the redirect URIs of the login clients.
+            - name: FORMSFLOW_WEB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.formsflow.configmap | quote }}
+                  key: FORMSFLOW_WEB_URL
+            - name: FORMSFLOW_BPM_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.formsflow.configmap | quote }}
+                  key: BPM_API_URL
+            - name: FORMSFLOW_ANALYTICS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.formsflow.configmap | quote }}
+                  key: INSIGHT_API_URL
+                  optional: true
+            {{- if .Values.mcpUrl }}
+            - name: MCP_OIDC_BASE_URL
+              value: {{ .Values.mcpUrl | quote }}
+            {{- end }}
+            - name: FF_ADMIN_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.formsflow.configmap | quote }}
+                  key: FORMSFLOW_ADMIN_URL
+            - name: FF_KEYCLOAK_PUBLIC_URL
+              value: {{ include "forms-flow-idm.keycloak.publicUrl" . | quote }}
+            {{- with .Values.keycloak.extraEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "forms-flow-idm.keycloak.fullname" . }}-env-vars
+            {{- if .Values.keycloak.extraEnvVarsSecret }}
+            - secretRef:
+                name: {{ .Values.keycloak.extraEnvVarsSecret }}
+            {{- end }}
+          {{- with .Values.keycloak.resources }}
+          resources: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: management
+              containerPort: 9000
+              protocol: TCP
+            - name: discovery
+              containerPort: 7800
+              protocol: TCP
+          # Keycloak builds its configuration and may import the realm before it listens.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: {{ $path }}/realms/master
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: customizations
+              mountPath: /opt/keycloak/data/import
+              subPath: import
+            - name: customizations
+              mountPath: /opt/keycloak/themes
+              subPath: themes
+            - name: customizations
+              mountPath: /opt/keycloak/providers
+              subPath: providers
+      volumes:
+        - name: customizations
+          emptyDir: {}
