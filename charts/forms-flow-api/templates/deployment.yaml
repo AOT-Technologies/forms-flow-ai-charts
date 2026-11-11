@@ -19,6 +19,8 @@ spec:
         app.kubernetes.io/component: forms-flow-api
       annotations:
         checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        # Restarts the pods when a client secret changed and `helm upgrade` runs. It is empty without a cluster.
+        checksum/keycloak-clients: {{ (lookup "v1" "Secret" (include "common.names.namespace" .) .Values.formsflow.keycloakClientsSecret).data | default dict | toJson | sha256sum }}
         {{- if (include "forms-flow-api.createConfigmap" .) }}
         checksum/configuration: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         {{- end }}
@@ -92,13 +94,19 @@ spec:
           - name: BPM_CLIENT_ID
             valueFrom:
               secretKeyRef:
-                key: KEYCLOAK_CLIENTID
+                key: KEYCLOAK_WEBAPI_CLIENTID
                 name: "{{ .Values.formsflow.secret }}"
           - name: BPM_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
-                key: KEYCLOAK_CLIENTSECRET
-                name: "{{ .Values.formsflow.secret }}"
+                key: KEYCLOAK_WEBAPI_CLIENT_SECRET
+                name: "{{ .Values.formsflow.keycloakClientsSecret }}"
+          # Multi-tenant: the one secret that every {tenant}-forms-flow-bpm client shares
+          - name: BPM_TENANT_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                key: KEYCLOAK_TENANT_BPM_CLIENT_SECRET
+                name: "{{ .Values.formsflow.keycloakClientsSecret }}"
           - name: BPM_TOKEN_API
             valueFrom:
               configMapKeyRef:

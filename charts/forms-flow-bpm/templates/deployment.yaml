@@ -21,6 +21,8 @@ spec:
         checksum/mail-configmap: {{ include (print $.Template.BasePath "/mail-configmap.yaml") . | sha256sum }}      
         {{- if not .Values.existingSecret  }}
         checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        # Restarts the pods when a client secret changed and `helm upgrade` runs. It is empty without a cluster.
+        checksum/keycloak-clients: {{ (lookup "v1" "Secret" (include "common.names.namespace" .) .Values.formsflow.keycloakClientsSecret).data | default dict | toJson | sha256sum }}
         {{- end }}
         {{- if (include "forms-flow-bpm.createConfigmap" .) }}
         checksum/configuration: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -209,8 +211,8 @@ spec:
         - name: KEYCLOAK_CLIENTSECRET
           valueFrom:
             secretKeyRef:
-              key: KEYCLOAK_CLIENTSECRET
-              name: "{{ .Values.formsflow.secret }}"
+              key: KEYCLOAK_BPM_CLIENT_SECRET
+              name: "{{ .Values.formsflow.keycloakClientsSecret }}"
         - name: MAIL_CONFIG
           value: /app/mail-config.properties
         - name: CAMUNDA_FORMBUILDER_PIPELINE_BPM_URL

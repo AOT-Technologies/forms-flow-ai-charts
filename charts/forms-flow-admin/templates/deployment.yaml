@@ -20,6 +20,8 @@ spec:
       annotations:
         {{- if not .Values.existingSecret  }}
         checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        # Restarts the pods when a client secret changed and `helm upgrade` runs. It is empty without a cluster.
+        checksum/keycloak-clients: {{ (lookup "v1" "Secret" (include "common.names.namespace" .) .Values.formsflow.keycloakClientsSecret).data | default dict | toJson | sha256sum }}
         {{- end }}
         {{- if (include "forms-flow-admin.createConfigmap" .) }}
         checksum/configuration: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -181,13 +183,13 @@ spec:
           - name: KEYCLOAK_ADMIN_CLIENT
             valueFrom:
               secretKeyRef:
-                key: KEYCLOAK_CLIENTID
+                key: KEYCLOAK_ADMIN_CLIENTID
                 name: "{{ .Values.formsflow.secret }}"
           - name: KEYCLOAK_ADMIN_SECRET
             valueFrom:
               secretKeyRef:
-                key: KEYCLOAK_CLIENTSECRET
-                name: "{{ .Values.formsflow.secret }}"
+                key: KEYCLOAK_ADMIN_CLIENT_SECRET
+                name: "{{ .Values.formsflow.keycloakClientsSecret }}"
           - name: FORMIO_ROOT_EMAIL
             valueFrom:
               secretKeyRef:
@@ -213,11 +215,12 @@ spec:
               configMapKeyRef:
                 key: CONFIGURE_LOGS
                 name: "{{ .Values.formsflow.configmap }}"
+          # The secret that the admin API gives the {tenant}-forms-flow-bpm client of a new tenant
           - name: BPM_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
-                key: KEYCLOAK_CLIENTSECRET
-                name: "{{ .Values.formsflow.secret }}"
+                key: KEYCLOAK_TENANT_BPM_CLIENT_SECRET
+                name: "{{ .Values.formsflow.keycloakClientsSecret }}"
           - name: FORMSFLOW_ADMIN_API_CORS_ORIGINS
             value: '*'
           - name: STRIPE_WEBHOOK_SECRET

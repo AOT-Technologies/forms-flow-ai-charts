@@ -638,4 +638,5 @@ mail:
 formsflow:
   configmap: forms-flow-ai # name of formsflow.ai configmap
   secret: forms-flow-ai #name of formsflow.ai secret
+  keycloakClientsSecret: forms-flow-ai-keycloak-clients # Secret with the Keycloak client secrets (forms-flow-ai chart)
 waitFor: "${CAMUNDA_DATABASE_SERVICE_NAME}:${CAMUNDA_DATABASE_PORT}"

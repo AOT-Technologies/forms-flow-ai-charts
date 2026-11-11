@@ -64,7 +64,7 @@ runHelmInstall() {
             helm upgrade --install forms-flow-documents-api ../charts/forms-flow-documents-api --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-documents-api-ee   -n $namespace --version $version_ff_documents_api
             helm upgrade --install forms-flow-web ../charts/forms-flow-web --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-web-$namespace.$domain_name --set image.repository=formsflow/forms-flow-web-ee  -n $namespace --version $version_ff_web
         else
-            helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true -–set imageCredentials.registry=docker.io -–set imageCredentials.username=$premium_username -–set imageCredentials.password=$access_token  -n $namespace --version $version_ff_ai
+            helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true --set imageCredentials.registry=docker.io --set imageCredentials.username=$premium_username --set imageCredentials.password=$access_token  -n $namespace --version $version_ff_ai
             read -p "Include forms-flow-analytics? (y/n):" include_analytics
             if [[ $include_analytics =~ ^[Yy]$ ]]; then
             helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.subFilterHost=forms-flow-web-$namespace.$domain_name --set redash.multiOrg=true --set ingress.hosts[0].host=forms-flow-analytics-$namespace.$domain_name --set ingress.tls[0].secretName="forms-flow-analytics-$namespace.$domain_name-tls" --set ingress.tls[0].hosts[0]="forms-flow-analytics-$namespace.$domain_name" --set ingress.hosts[0].paths[0]="/" -n $namespace --version $version_ff_analytics
@@ -74,7 +74,7 @@ runHelmInstall() {
             REDASH_API_KEY=$?
             echo "Redash API Key: $REDASH_API_KEY"
             # Step 3: Re-run forms-flow-ai with the Redash API Key
-            helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true -–set imageCredentials.registry=docker.io -–set imageCredentials.username=$premium_username -–set imageCredentials.password=$access_token  -n $namespace --version $version_ff_ai
+            helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true --set imageCredentials.registry=docker.io --set imageCredentials.username=$premium_username --set imageCredentials.password=$access_token  -n $namespace --version $version_ff_ai
             # Step 4: Re-run analytics if chosen
             if [[ $include_analytics =~ ^[Yy]$ ]]; then
                 helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.subFilterHost=forms-flow-web-$namespace.$domain_name --set ingress.hosts[0].host=forms-flow-web-$namespace.$domain_name --set redash.multiOrg=true -flow-analytics-$namespace.$domain_name --set ingress.tls[0].secretName="forms-flow-web-$namespace.$domain_name-tls" --set ingress.tls[0].hosts[0]="forms-flow-web-$namespace.$domain_name" --set ingress.hosts[0].paths[0]="/" -n $namespace --version $version_ff_analytics
@@ -90,8 +90,19 @@ runHelmInstall() {
 
     else
         # Commands for open-source users
+        # The Community Edition realm is not hardened yet: it has one shared Keycloak client, and that
+        # client's secret is published in the formsflow.ai repositories.
+        ce_client_secret="e4bdbd25-1467-4f7f-b993-bc4b1944c943"
+        printf "
+WARNING: The Community Edition still uses a published Keycloak client secret, and its
+"
+        printf "service account can administer the whole realm. Anyone who can reach this Keycloak can take
+"
+        printf "it over. Do not expose this installation to a network you do not trust.
+
+"
         # Optional components for open-source users
-        helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true -n $namespace --version $version_ff_ai
+        helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true --set edition=ce --set forms-flow-bpm.clientsecret=$ce_client_secret -n $namespace --version $version_ff_ai
         read -p "Include forms-flow-analytics? (y/n):" include_analytics
         if [[ $include_analytics =~ ^[Yy]$ ]]; then
             helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-analytics-$namespace.$domain_name -n $namespace --version $version_ff_analytics
@@ -101,7 +112,7 @@ runHelmInstall() {
         REDASH_API_KEY=$?
         echo "Redash API Key: $REDASH_API_KEY"
         # Step 3: Re-run forms-flow-ai with the Redash API Key
-         helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true -n $namespace --version $version_ff_ai
+         helm upgrade --install forms-flow-ai ../charts/forms-flow-ai --set Domain=$domain_name --set postgresql-ha.postgresql.podSecurityContext.enabled=true --set mongodb.podSecurityContext.enabled=true --set edition=ce --set forms-flow-bpm.clientsecret=$ce_client_secret -n $namespace --version $version_ff_ai
         # Step 4: Re-run analytics if chosen
         if [[ $include_analytics =~ ^[Yy]$ ]]; then
             helm upgrade --install forms-flow-analytics ../charts/forms-flow-analytics --set ingress.ingressClassName=$classname --set ingress.hostname=forms-flow-analytics-$namespace.$domain_name -n $namespace --version $version_ff_analytics

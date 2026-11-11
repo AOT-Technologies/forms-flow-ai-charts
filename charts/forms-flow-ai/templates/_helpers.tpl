@@ -75,5 +75,21 @@ app.kubernetes.io/component: redis-exporter
 {{- printf "{\"auths\": {\"%s\": {\"auth\": \"%s\"}}}" .Values.imageCredentials.registry (printf "%s:%s" .Values.imageCredentials.username .Values.imageCredentials.password | b64enc) | b64enc }}
 {{- end }}
 
+{{/*
+The edition of the images: ee or ce.
+*/}}
+{{- define "forms-flow-ai.edition" -}}
+{{- $edition := .Values.edition | default "ee" | toString | lower -}}
+{{- if not (has $edition (list "ee" "ce")) -}}
+{{- fail (printf "edition must be ee or ce, got %q" $edition) -}}
+{{- end -}}
+{{- $edition -}}
+{{- end }}
 
-
+{{/*
+Client secrets that earlier releases published. No installation may use one, except the Community
+Edition, whose realm still ships the first.
+*/}}
+{{- define "forms-flow-ai.publishedClientSecrets" -}}
+e4bdbd25-1467-4f7f-b993-bc4b1944c943 786001d6-68a8-4519-903c-bc5b5a870d68
+{{- end }}
