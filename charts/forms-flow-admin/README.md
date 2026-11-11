@@ -142,6 +142,7 @@ https://<HOSTNAME>/admin
 | `autoscaling.enabled`              | Enable autoscaling for forms-flow-admin             | `false`                            |
 | `formsflow.configmap`                  | Name of the formsflow.ai ConfigMap                      | `forms-flow-ai`                |
 | `formsflow.secret`                     | Name of the formsflow.ai secret                         | `forms-flow-ai`                |
+| `formsflow.keycloakClientsSecret` | Name of the Secret with the Keycloak client secrets (forms-flow-ai chart) | `forms-flow-ai-keycloak-clients` |
 | `formsflow.analytics`                  | Name of the analytics component                          | `forms-flow-analytics`          |
 |`psp.create`                         | To enable pod security policy                       | `false`                           |
 | `stripeWebhookSecret`                | Stripe webhook secret                               | `""`                             |

@@ -1,4 +1,26 @@
 # Changelog
+## Unreleased
+
+### Security
+  The Keycloak client secrets are generated per installation.
+
+  - New Secret `forms-flow-ai-keycloak-clients` with one secret per Keycloak client. The values are generated
+    once, kept on upgrade, and never deleted by Helm. `keycloakClients.existingSecret` uses your own Secret,
+    which is required for GitOps tools that render without access to the cluster.
+  - `forms-flow-bpm.clientsecret` no longer has a default. The earlier default was a published value.
+  - New value `edition` (`ee` by default). With `edition: ce` every service keeps the single `forms-flow-bpm`
+    client and `forms-flow-bpm.clientsecret` is required, because the Community Edition realm is not hardened yet.
+
+### Changed
+  - `KEYCLOAK_CLIENTSECRET` is removed from the Secret `forms-flow-ai`. The other charts read their secret from
+    `forms-flow-ai-keycloak-clients`; upgrade them together with this chart.
+  - New keys `KEYCLOAK_WEBAPI_CLIENTID`, `KEYCLOAK_MCP_CLIENTID` and `KEYCLOAK_ADMIN_CLIENTID` in the Secret
+    `forms-flow-ai`.
+
+### Upgrade notes
+  An existing Keycloak realm is not changed by a chart upgrade. Migrate it with `secure_realm.py`; the
+  forms-flow-idm chart's README has the steps.
+
 ## 8.4.0 (2025-04-14)
 ### Added
   Support for custom environment variables in configmap template.

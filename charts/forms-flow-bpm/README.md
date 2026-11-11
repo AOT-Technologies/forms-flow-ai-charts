@@ -232,6 +232,7 @@ https://<HOSTNAME>/camunda
 | `mail.attachment.path`           | Path where attachments will be saved.                                                                | `attachments`               |
 | `formsflow.configmap`           | Name of the FormsFlow configuration map.                                                             | `forms-flow-ai`             |
 | `formsflow.secret`               | Name of the FormsFlow secret.                                                                        | `forms-flow-ai`             |
+| `formsflow.keycloakClientsSecret` | Name of the Secret with the Keycloak client secrets (forms-flow-ai chart) | `forms-flow-ai-keycloak-clients` |
 | `waitFor`                        | Service and port to wait for before starting.                                                       | `${CAMUNDA_DATABASE_SERVICE_NAME}:${CAMUNDA_DATABASE_PORT}` |
 |`ClientConnectionTimeOut`         | conection timeout for the component  |`5000`                             |
 |`DataBufferSize`                  | value of data buffersize             |`2`                                |

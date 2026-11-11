@@ -72,22 +72,60 @@ mongodb:
     nameOverride: "mongodb_url"
 ```
 
+### Keycloak client secrets
+
+Each formsflow.ai service logs in to Keycloak with its own client and secret. The chart keeps the secrets in the
+Secret `forms-flow-ai-keycloak-clients`, with these keys:
+
+| Key | Keycloak client | Used by |
+|---|---|---|
+| `KEYCLOAK_BPM_CLIENT_SECRET` | `forms-flow-bpm` | forms-flow-bpm |
+| `KEYCLOAK_WEBAPI_CLIENT_SECRET` | `forms-flow-webapi` | forms-flow-api |
+| `KEYCLOAK_GATEWAY_CLIENT_SECRET` | `forms-flow-process-gateway` | forms-flow-process-gateway |
+| `KEYCLOAK_MCP_CLIENT_SECRET` | `forms-flow-mcp` | forms-flow-mcp |
+| `KEYCLOAK_ADMIN_CLIENT_SECRET` | `forms-flow-admin` | forms-flow-admin (multi-tenant) |
+| `KEYCLOAK_TENANT_BPM_CLIENT_SECRET` | every `{tenant}-forms-flow-bpm` | forms-flow-api, forms-flow-admin (multi-tenant) |
+
+- The chart generates each value once. A value that is already in the cluster is kept on every upgrade, and Helm
+  never deletes the Secret, because Keycloak reads the secrets only when it creates the realm.
+- After `helm uninstall`, the Secret stays. Install again under the same release name, or delete the Secret first.
+- **GitOps (Argo CD, Flux, `helm template`):** these render without access to the cluster, so the chart cannot see
+  the Secret it made before and would generate new values at every render. Create the Secret yourself, with the
+  keys above, and set `keycloakClients.existingSecret` to its name. Use the same name as
+  `formsflow.keycloakClientsSecret` in the other formsflow.ai charts.
+- To replace a secret, change it in Keycloak and in the Secret together. `secure_realm.py rotate-secret` in the
+  formsflow.ai repository does the Keycloak part.
+
+### Community Edition
+
+The Community Edition realm is not hardened yet: it has one Keycloak client, `forms-flow-bpm`, for every service,
+with a secret that is published in the formsflow.ai repositories. For Community Edition images, set:
+
+```text
+edition=ce
+forms-flow-bpm.clientsecret=the_secret_of_forms-flow-bpm_in_your_realm
+```
+
+Set `edition=ce` in the forms-flow-idm chart too. Do not expose such an installation to a network you do not
+trust.
+
 ### Use an External Keycloak
 
-If you are having an External Keycloak and you wish to integrate with formsflow then you need to update the following parameters of formsflow-ai in values.yaml. To do this, 
+If you have an external Keycloak and want to use it with formsflow.ai, set the following parameters of the
+forms-flow-ai chart.
 
-First Set the `forms-flow-idm.keycloak.ingress.hostname` parameter to corresponding keycloak domain name, secondly set the `forms-flow-idm.realm` parameter value with realm name in existing keycloak and finally set `forms-flow-bpm.clientsecret` parameter with exsting forms-flow-bpm client's secret. For example: 
-
+Set `forms-flow-idm.keycloak.ingress.hostname` to the host name of your Keycloak and `forms-flow-idm.realm` to the
+realm name. Create a Secret with the client secrets of your realm, with the keys of the table above, and set
+`keycloakClients.existingSecret` to its name.
 
 ```text
 forms-flow-idm.keycloak.ingress.hostname=external_keycloak_hostname
 forms-flow-idm.realm=external_keycloak_realm_name
-forms-flow-bpm.clientsecret=extisting_bpm_clientsecret
-
+keycloakClients.existingSecret=my_keycloak_clients_secret
 ```
 ```yaml
-forms-flow-bpm:
-  clientsecret: "client_secret"
+keycloakClients:
+  existingSecret: my_keycloak_clients_secret
 forms-flow-idm:
   keycloak:
     ingress:
@@ -95,6 +133,9 @@ forms-flow-idm:
   realm: my_keycloak_realm_name
 
 ```
+
+Set `formsflow.keycloakClientsSecret` to the same Secret name in the forms-flow-api, forms-flow-bpm,
+forms-flow-mcp and forms-flow-admin charts.
 
 
 ## Parameters
@@ -144,6 +185,14 @@ forms-flow-idm:
 | `formsflowdb.service.ports.postgresql`   | Port for the PostgreSQL service.                            | `5432`                       |
 | `forms-flow-forms.admin.email`            | Admin email for Forms Flow Forms.                           | `me@defineme.com`           |
 | `forms-flow-forms.admin.password`         | Admin password for Forms Flow Forms.                        | `admin`                     |
+| `edition`                                 | Edition of the images: `ee` or `ce`. See "Community Edition" | `ee`                        |
+| `keycloakClients.existingSecret`          | Name of your own Secret with the Keycloak client secrets    | `""`                        |
+| `keycloakClients.secretName`              | Name of the Secret that the chart creates                   | `forms-flow-ai-keycloak-clients` |
+| `keycloakClients.webapiClientId`          | Keycloak client of forms-flow-api                           | `forms-flow-webapi`         |
+| `keycloakClients.mcpClientId`             | Keycloak client of forms-flow-mcp                           | `forms-flow-mcp`            |
+| `keycloakClients.adminClientId`           | Keycloak client of forms-flow-admin                         | `forms-flow-admin`          |
+| `forms-flow-bpm.clientid`                 | Keycloak client of forms-flow-bpm                           | `forms-flow-bpm`            |
+| `forms-flow-bpm.clientsecret`             | Only for `edition: ce`: the secret of that client           | `""`                        |
 | `forms-flow-idm.keycloak.EnableKeycloakClientAuth` | Enable or disable Keycloak client authentication.         | `false`                     |
 | `forms-flow-idm.keycloak.ingress.hostname`         | Hostname for the Forms Flow IDM ingress.                    | `forms-flow-idm-{{.Release.Namespace}}.{{tpl (.Values.Domain) .}}` |
 | `forms-flow-idm.realm`                     | Keycloak realm for the application.                         | `forms-flow-ai`             |
