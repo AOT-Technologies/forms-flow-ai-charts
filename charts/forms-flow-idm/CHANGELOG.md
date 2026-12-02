@@ -1,6 +1,9 @@
 # Changelog
 ## Unreleased
 
+### Removed
+  HubSpot integration values (`Hubspot*`, `HUBSPOT_ENABLED`), as in 8.4.1.
+
 ### Changed
   Keycloak runs from the official image `quay.io/keycloak/keycloak:26.7.2`, with this chart's own templates. The
   Bitnami Keycloak chart and the `bitnamilegacy/keycloak` image are no longer used.
@@ -29,12 +32,5 @@
 
   FF_ADMIN_API_URL
   FF_KEYCLOAK_PUBLIC_URL
-  HUBSPOT_ENABLED
-  HUBSPOT_BASE_URL
-  HUBSPOT_ACCESS_TOKEN
-  HUBSPOT_PIPELINE_ID
-  HUBSPOT_DEAL_STAGE_ID
-  HUBSPOT_OWNER_ID
-  HUBSPOT_DEAL_SOURCE
  
  Updated with new mount volume of sidecar customization for provider dir

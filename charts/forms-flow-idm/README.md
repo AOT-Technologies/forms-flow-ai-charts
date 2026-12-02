@@ -77,8 +77,7 @@ Set `edition` to the same value as in the forms-flow-ai chart.
 | `formsflow.configmap` | Name of the forms-flow-ai ConfigMap | `forms-flow-ai` |
 | `formsflow.keycloakClientsSecret` | Name of the Secret with the Keycloak client secrets | `forms-flow-ai-keycloak-clients` |
 | `mcpUrl` | Public URL of forms-flow-mcp. Keycloak allows the MCP login only from it. Empty when MCP is not deployed | `""` |
-| `HubspotBaseUrl`, `HubspotAccessToken`, `HubspotPipelineId`, `HubspotBaseDealStageId`, `HubspotOwnerId`, `HubspotDealSource` | HubSpot integration of the tenant sign-up extension | |
-| `existingSecret` | Name of a Secret with the HubSpot variables, in place of the six values above. Then set `keycloak.extraEnvVarsSecret` to the same name | `""` |
+| `existingSecret` | Name of an existing Secret with extra environment variables for Keycloak, in place of the chart's `forms-flow-idm` Secret. Then set `keycloak.extraEnvVarsSecret` to the same name | `""` |
 
 ### Keycloak parameters
 
@@ -105,7 +104,7 @@ These are all the Keycloak values that the chart reads.
 | `keycloak.proxyHeaders` | Proxy headers that Keycloak trusts: `xforwarded` or `forwarded` | `xforwarded` |
 | `keycloak.extraArgs` | Extra arguments for `kc.sh` | `""` |
 | `keycloak.cache.enabled` | `true` lets several pods share their caches, through the database | `false` |
-| `keycloak.extraEnvVars` | Extra environment variables for the Keycloak container | `HUBSPOT_ENABLED=false`, `JAVA_OPTS_APPEND` |
+| `keycloak.extraEnvVars` | Extra environment variables for the Keycloak container | `JAVA_OPTS_APPEND` |
 | `keycloak.extraEnvVarsSecret` | Name of a Secret whose keys become environment variables | `forms-flow-idm` |
 | `keycloak.externalDatabase.host` | Database host | `forms-flow-idm-postgresql-pgpool` |
 | `keycloak.externalDatabase.port` | Database port | `5432` |

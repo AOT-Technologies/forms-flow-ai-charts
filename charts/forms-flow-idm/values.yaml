@@ -61,8 +61,6 @@ keycloak:
   extraEnvVarsSecret: "forms-flow-idm"
   ## @param keycloak.extraEnvVars Extra environment variables for the Keycloak container
   extraEnvVars:
-    - name: HUBSPOT_ENABLED
-      value: "false"
     - name: JAVA_OPTS_APPEND
       value: "-Djava.net.preferIPv4Stack=true"
   ## Keycloak's database. The default is the postgresql-ha chart below.
@@ -113,12 +111,6 @@ keycloak:
     pathType: ImplementationSpecific
     tls: false
 
-HubspotBaseUrl: "https://api.hubapi.com"
-HubspotAccessToken: ""
-HubspotPipelineId: ""
-HubspotBaseDealStageId: ""
-HubspotOwnerId: ""
-HubspotDealSource: ""
 postgresql-ha:
   global: 
     security: 
