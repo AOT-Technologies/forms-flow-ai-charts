@@ -1,4 +1,11 @@
 # Changelog
+## Unreleased
+
+### Security
+  - The pods restart when `WEBSOCKET_ENCRYPT_KEY` in the Secret `forms-flow-ai` changed and `helm upgrade` runs.
+    The key is now generated per installation (see the forms-flow-ai chart); the web app of the current
+    images still needs it in the browser.
+
 ## 8.4.0 (2025-04-14)
 
 

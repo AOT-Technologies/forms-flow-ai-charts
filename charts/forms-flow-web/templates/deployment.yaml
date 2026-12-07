@@ -19,6 +19,9 @@ spec:
         app.kubernetes.io/component: forms-flow-web
       annotations:
         checksum/configmap: {{ include (print $.Template.BasePath "/template-configmap.yaml") . | sha256sum }}
+        # Restarts the pods when the websocket key in the shared Secret changed (with forms-flow-bpm, which
+        # shares it) and `helm upgrade` runs. It is empty without a cluster.
+        checksum/websocket-key: {{ index ((lookup "v1" "Secret" (include "common.names.namespace" .) .Values.formsflow.secret).data | default dict) "WEBSOCKET_ENCRYPT_KEY" | default "" | sha256sum }}
         {{- if (include "forms-flow-web.createConfigmap" .) }}
         checksum/configuration: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         {{- end }}

@@ -257,7 +257,9 @@ mongodb:
       enabled: false
       runAsUser: 1001
 
-websocket_encrypt_key: "FormsFlow.AI"
+## Key that forms-flow-bpm and forms-flow-web share to encrypt the token on the BPM socket. Leave empty:
+## it is generated once and kept on upgrades. A value published by earlier releases is replaced.
+websocket_encrypt_key: ""
 insight_api_key: ""
 redis_host: ""
 redis_port: ""

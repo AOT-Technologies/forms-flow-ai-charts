@@ -93,3 +93,37 @@ Edition, whose realm still ships the first.
 {{- define "forms-flow-ai.publishedClientSecrets" -}}
 e4bdbd25-1467-4f7f-b993-bc4b1944c943 786001d6-68a8-4519-903c-bc5b5a870d68
 {{- end }}
+
+{{/*
+WEBSOCKET_ENCRYPT_KEY values that earlier releases published (Compose and installers, then this chart's
+default). They are never kept.
+*/}}
+{{- define "forms-flow-ai.publishedWebsocketKeys" -}}
+giert989jkwrgb@DR55 FormsFlow.AI
+{{- end }}
+
+{{/*
+The websocket key: the value from websocket_encrypt_key; else the one already in the cluster, so that it
+stays the same on every upgrade; else a new one. A published value is never used. Nothing stored depends
+on the key, so replacing one needs only a restart of forms-flow-bpm and forms-flow-web.
+*/}}
+{{- define "forms-flow-ai.websocketKey" -}}
+{{- $published := splitList " " (include "forms-flow-ai.publishedWebsocketKeys" .) -}}
+{{- $value := .Values.websocket_encrypt_key | default "" | toString -}}
+{{- if has $value $published -}}
+  {{- $value = "" -}}
+{{- end -}}
+{{- if not $value -}}
+  {{- $existing := (lookup "v1" "Secret" .Release.Namespace .Chart.Name).data | default dict -}}
+  {{- if hasKey $existing "WEBSOCKET_ENCRYPT_KEY" -}}
+    {{- $value = index $existing "WEBSOCKET_ENCRYPT_KEY" | b64dec -}}
+    {{- if has $value $published -}}
+      {{- $value = "" -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $value -}}
+  {{- $value = randAscii 64 | sha256sum -}}
+{{- end -}}
+{{- $value -}}
+{{- end }}

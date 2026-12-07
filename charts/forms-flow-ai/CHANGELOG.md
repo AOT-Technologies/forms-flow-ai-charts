@@ -10,6 +10,10 @@
   - `forms-flow-bpm.clientsecret` no longer has a default. The earlier default was a published value.
   - New value `edition` (`ee` by default). With `edition: ce` every service keeps the single `forms-flow-bpm`
     client and `forms-flow-bpm.clientsecret` is required, because the Community Edition realm is not hardened yet.
+  - `websocket_encrypt_key` no longer has a default (it was `FormsFlow.AI`, a published value). Left empty, the
+    key is generated once and kept on upgrades in the Secret `forms-flow-ai`; a published value is replaced. It
+    encrypts the token on the BPM socket. Upgrade `forms-flow-bpm` and `forms-flow-web` after this chart so both
+    pick up the new key together.
 
 ### Changed
   - `KEYCLOAK_CLIENTSECRET` is removed from the Secret `forms-flow-ai`. The other charts read their secret from

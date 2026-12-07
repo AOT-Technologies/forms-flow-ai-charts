@@ -151,7 +151,7 @@ forms-flow-mcp and forms-flow-admin charts.
 | `imageCredentials.username`                | Username for the container registry.                         | `someone`                   |
 | `imageCredentials.password`                | Password for the container registry.                         | `test`                      |
 | `imageCredentials.email`                   | Email for the container registry.                            | `someone@host.com`          |
-| `websocket_encrypt_key`                     | Key used for WebSocket encryption.                          | `FormsFlow.AI`              |
+| `websocket_encrypt_key`                     | Key used for WebSocket encryption. Empty: generated once and kept on upgrades; a published value is replaced. | `""`              |
 | `insight_api_key`                          | API key for insights.                                       | `""`                         |
 | `redis_host`                               | Hostname for Redis server.                                  | `""`                         |
 | `redis_port`                               | Port for Redis server.                                      | `""`                         |

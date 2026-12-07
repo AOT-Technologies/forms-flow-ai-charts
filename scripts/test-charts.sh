@@ -73,6 +73,22 @@ has "KEYCLOAK_WEBAPI_CLIENT_SECRET: \"$ce_value\"" "ce: webapi shares it"
 hasnt "KEYCLOAK_GATEWAY_CLIENT_SECRET: \"$ce_value\"" "ce: the gateway secret is still generated"
 has 'KEYCLOAK_WEBAPI_CLIENTID: "forms-flow-bpm"' "ce: webapi uses the forms-flow-bpm client"
 
+echo "== forms-flow-ai: websocket key"
+render forms-flow-ai "${AI[@]}" || fail "forms-flow-ai renders"
+hasnt "giert989jkwrgb@DR55" "no published websocket key in the default render"
+hasnt 'WEBSOCKET_ENCRYPT_KEY: "FormsFlow.AI"' "the old chart default is gone"
+if grep -qE '^  WEBSOCKET_ENCRYPT_KEY: "[0-9a-f]{64}"$' "$OUT"; then pass "a websocket key is generated"; else fail "no generated websocket key"; fi
+for old in "FormsFlow.AI" "giert989jkwrgb@DR55"; do
+  render forms-flow-ai "${AI[@]}" --set-string "websocket_encrypt_key=$old" || fail "renders with websocket_encrypt_key=$old"
+  hasnt "WEBSOCKET_ENCRYPT_KEY: \"$old\"" "a published websocket key ($old) is replaced"
+done
+render forms-flow-ai "${AI[@]}" --set websocket_encrypt_key=my-own-websocket-key || fail "renders with an own websocket key"
+has 'WEBSOCKET_ENCRYPT_KEY: "my-own-websocket-key"' "an own websocket key is kept"
+for chart in forms-flow-bpm forms-flow-web; do
+  render "$chart" || { fail "$chart renders"; continue; }
+  has "checksum/websocket-key:" "$chart: restarts when the websocket key changes"
+done
+
 echo "== services read their own client"
 check_service() {  # <chart> <env var> <key>
   render "$1" || { fail "$1 renders"; return; }

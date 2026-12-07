@@ -18,7 +18,10 @@ spec:
     metadata:
       labels: {{- include "common.labels.standard" ( dict "customLabels" $podLabels "context" $ ) | nindent 8 }}
       annotations:
-        checksum/mail-configmap: {{ include (print $.Template.BasePath "/mail-configmap.yaml") . | sha256sum }}      
+        checksum/mail-configmap: {{ include (print $.Template.BasePath "/mail-configmap.yaml") . | sha256sum }}
+        # Restarts the pods when the websocket key in the shared Secret changed (with forms-flow-web, which
+        # shares it) and `helm upgrade` runs. It is empty without a cluster.
+        checksum/websocket-key: {{ index ((lookup "v1" "Secret" (include "common.names.namespace" .) .Values.formsflow.secret).data | default dict) "WEBSOCKET_ENCRYPT_KEY" | default "" | sha256sum }}
         {{- if not .Values.existingSecret  }}
         checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
         # Restarts the pods when a client secret changed and `helm upgrade` runs. It is empty without a cluster.
