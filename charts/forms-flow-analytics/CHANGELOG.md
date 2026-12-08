@@ -6,8 +6,9 @@
 
 ### Fixed
   Added absolute_redirect off; and /redash redirect to /redash/ in proxy-config.yaml.
-  Added deepCopy for default server probes in server-deployment.yaml and fixed
+  Added deepCopy for default server probes in server-deployment.yaml, fixed
   imagePullSecrets template whitespace trimming in server, scheduler and worker
-  deployments.
+  deployments, and scoped worker.livenessProbe rq info check to $QUEUES so
+  workers do not restart before jobs are enqueued on their queues.
 
 ## 8.4.0 (2026-04-14)

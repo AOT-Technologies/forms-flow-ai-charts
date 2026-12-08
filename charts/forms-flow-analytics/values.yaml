@@ -524,9 +524,12 @@ worker:
       command:
         - /bin/sh
         - -c
-        - /app/bin/docker-entrypoint workers_healthcheck
+        - >-
+          ACTIVE_WORKERS_COUNT=$(rq info --url "$REDASH_REDIS_URL" -R $(echo "${QUEUES:-}" | tr ',' ' ') | grep workers | grep -oP '^[0-9]+');
+          echo "Checking active workers count against ${WORKERS_COUNT:-1}... ($ACTIVE_WORKERS_COUNT active)";
+          [ "${ACTIVE_WORKERS_COUNT:-0}" -ge "${WORKERS_COUNT:-1}" ]
     timeoutSeconds: 10
-    initialDelaySeconds: 60
+    initialDelaySeconds: 90
     periodSeconds: 100
 
 ## Configuration for Redash scheduler
