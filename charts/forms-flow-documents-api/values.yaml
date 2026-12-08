@@ -4,7 +4,7 @@ image:
   repository: formsflow/forms-flow-documents-api
   pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v7.3.0"
+  tag: "v8.4.0"
     ## Optionally specify an array of imagePullSecrets (secrets must be manually created in the namespace)
   ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   ## Example:
@@ -514,6 +514,9 @@ autoscaling:
         - type: Pods
           value: 1
           periodSeconds: 300
+
+ProjectName: "forms-flow-documents-api"
+
 formsflow:
   configmap: forms-flow-ai # name of formsflow.ai configmap
   secret: forms-flow-ai #name of formsflow.ai secret

@@ -300,7 +300,8 @@ server:
 
   # server.env -- Redash server specific environment variables
   # Don't use this for variables that are in the configuration above, however.
-  env: {}
+  env:
+    SCRIPT_NAME: "/redash"
 
   # server.replicaCount -- Number of server pods to run
   replicaCount: 1
@@ -317,6 +318,8 @@ server:
   # server.livenessProbe -- Server liveness probe configuration
   livenessProbe:
     # Redash can take a while to come up initially, so we delay checks.
+    httpGet:
+      path: /redash/ping
     initialDelaySeconds: 90
     timeoutSeconds: 1
     periodSeconds: 10
@@ -325,6 +328,8 @@ server:
   
   # server.readinessProbe -- Server readiness probe configuration 
   readinessProbe:
+    httpGet:
+      path: /redash/ping
     initialDelaySeconds: 10
     timeoutSeconds: 1
     periodSeconds: 10

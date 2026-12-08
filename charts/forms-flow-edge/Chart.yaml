@@ -1,0 +1,13 @@
+apiVersion: v2
+name: forms-flow-edge
+description: "Envoy, the devices' only door for offline form submissions: checks the sign-in token, turns gRPC-Web into gRPC and answers CORS. An nginx sidecar serves it under a path of the web host."
+icon: "https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png"
+version: 8.5.0
+type: application
+appVersion: "v8.4.0"
+dependencies:
+- name: common
+  repository: https://charts.bitnami.com/bitnami
+  tags:
+  - bitnami-common
+  version: 2.27.0

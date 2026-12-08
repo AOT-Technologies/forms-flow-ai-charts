@@ -11,3 +11,11 @@ metadata:
 data:
   DATABASE_PORT: "{{ .Values.postgresql.port }}"
   TRIAL_PERIOD: "{{ .Values.trialPeriod }}"
+  FREE_PLAN_NAME: "{{ .Values.freePlanName }}"
+  FREE_PLAN_SUBMISSION_LIMIT: "{{ .Values.freePlanSubmissionLimit }}"
+  REDIS_ENABLED: "{{ .Values.redisEnabled }}"
+  REDIS_CLUSTER: "{{ .Values.redisCluster }}"
+  REDIS_URL: "{{ .Values.redisUrl }}"
+  REDIS_USAGE_TTL: "{{ .Values.redisUsageTtl }}"
+  USAGE_INIT_LOCK_TTL: "{{ .Values.usageInitLockTtl }}"
+  USAGE_INIT_MAX_ATTEMPTS: "{{ .Values.usageInitMaxAttempts }}"
