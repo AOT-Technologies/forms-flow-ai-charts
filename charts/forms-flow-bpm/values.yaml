@@ -8,7 +8,7 @@ image:
   repository: formsflow/forms-flow-bpm
   pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v7.3.0"
+  tag: "v8.4.0"
   pullSecrets:
     - forms-flow-ai-auth
 ## @param nameOverride String to partially override common.names.fullname
@@ -576,7 +576,7 @@ camunda:
   database:
     name: forms-flow-bpm
     port: 5432
-  historyLevel: auto
+  historyLevel: audit
   securityOrigin: '*'
   logLevel: INFO
   HeaderSize: '32000'
@@ -610,6 +610,7 @@ camunda:
   DataBufferSize: "2"
   IdentityProviderMaxResultSize: "250"
   SessionCookieSecure: "true"
+  BPM_Management_Endpoints_WEB_Explosure: "health,info"
 mail:
   protocol: smtp
   from: "<DEFINE_ME>"

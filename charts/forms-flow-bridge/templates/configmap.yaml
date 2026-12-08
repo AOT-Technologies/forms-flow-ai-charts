@@ -1,0 +1,12 @@
+{{- $name := include "forms-flow-bridge.name" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "forms-flow-bridge.labels" (dict "name" $name "component" "bridge" "context" $) | nindent 4 }}
+data:
+  NATS_USER: {{ .Values.natsUser | quote }}
+  OFFLINE_BRIDGE_HTTP_PORT: {{ .Values.containerPorts.http | quote }}
+  OFFLINE_BRIDGE_GRPC_PORT: {{ .Values.containerPorts.grpc | quote }}
+

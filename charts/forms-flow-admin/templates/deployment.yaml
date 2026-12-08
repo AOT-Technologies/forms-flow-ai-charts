@@ -173,10 +173,16 @@ spec:
               secretKeyRef:
                 key: INSIGHT_API_KEY
                 name: "{{ .Values.formsflow.secret }}"
+          # Process engine calls go through forms-flow-process-gateway.
           - name: BPM_API_URL
             valueFrom:
               configMapKeyRef:
-                key: BPM_API_SERVICE_URL
+                key: PROCESS_GATEWAY_SERVICE_URL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: BPM_API_PREFIX
+            valueFrom:
+              configMapKeyRef:
+                key: BPM_API_URL_PREFIX
                 name: "{{ .Values.formsflow.configmap }}"
           - name: KEYCLOAK_ADMIN_CLIENT
             valueFrom:
@@ -244,6 +250,46 @@ spec:
             valueFrom:
               configMapKeyRef:
                 key: TRIAL_PERIOD
+                name: "{{ .Chart.Name }}"
+          - name: FREE_PLAN_NAME
+            valueFrom:
+              configMapKeyRef:
+                key: FREE_PLAN_NAME
+                name: "{{ .Chart.Name }}"
+          - name: FREE_PLAN_SUBMISSION_LIMIT
+            valueFrom:
+              configMapKeyRef:
+                key: FREE_PLAN_SUBMISSION_LIMIT
+                name: "{{ .Chart.Name }}"
+          - name: REDIS_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: REDIS_ENABLED
+                name: "{{ .Chart.Name }}"
+          - name: REDIS_CLUSTER
+            valueFrom:
+              configMapKeyRef:
+                key: REDIS_CLUSTER
+                name: "{{ .Chart.Name }}"
+          - name: REDIS_URL
+            valueFrom:
+              configMapKeyRef:
+                key: REDIS_URL
+                name: "{{ .Chart.Name }}"
+          - name: REDIS_USAGE_TTL
+            valueFrom:
+              configMapKeyRef:
+                key: REDIS_USAGE_TTL
+                name: "{{ .Chart.Name }}"
+          - name: USAGE_INIT_LOCK_TTL
+            valueFrom:
+              configMapKeyRef:
+                key: USAGE_INIT_LOCK_TTL
+                name: "{{ .Chart.Name }}"
+          - name: USAGE_INIT_MAX_ATTEMPTS
+            valueFrom:
+              configMapKeyRef:
+                key: USAGE_INIT_MAX_ATTEMPTS
                 name: "{{ .Chart.Name }}"
           {{- if .Values.extraEnvVars }}
           {{- include "common.tplvalues.render" (dict "value" .Values.extraEnvVars "context" $) | nindent 8 }}

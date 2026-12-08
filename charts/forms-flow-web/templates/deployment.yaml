@@ -109,10 +109,16 @@ spec:
               configMapKeyRef:
                 key: FORMIO_URL
                 name: "{{ .Values.formsflow.configmap }}"
+          # Process engine calls go through forms-flow-process-gateway.
           - name: REACT_APP_BPM_URL
             valueFrom:
               configMapKeyRef:
-                key: BPM_API_URL
+                key: PROCESS_GATEWAY_URL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_BPM_API_PREFIX
+            valueFrom:
+              configMapKeyRef:
+                key: BPM_API_URL_PREFIX
                 name: "{{ .Values.formsflow.configmap }}"
           - name: REACT_APP_KEYCLOAK_CLIENT
             valueFrom:
@@ -313,7 +319,133 @@ spec:
             valueFrom:
               configMapKeyRef:
                 key: REACT_APP_URL_PRIVACY_POLICY
-                name: "{{ .Chart.Name }}"          
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_AI_ASSISTANT_URL
+            valueFrom:
+              configMapKeyRef:
+                key: AI_ASSISTANT_URL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_BPM_API_URL
+            valueFrom:
+              configMapKeyRef:
+                key: PROCESS_GATEWAY_URL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_ENABLE_INTEGRATION_PREMIUM
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_ENABLE_INTEGRATION_PREMIUM
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_ENABLE_FORM_GOVERNANCE
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_ENABLE_FORM_GOVERNANCE
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_SUBMISSION_AI_ASSISTANT_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_SUBMISSION_AI_ASSISTANT_ENABLED
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_AI_PRIVACY_NOTICE_LEN
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_AI_PRIVACY_NOTICE_LEN
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_CLARITY_KEY
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_CLARITY_KEY
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_GOOGLE_ADS_CONVERSION_ID
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_GOOGLE_ADS_CONVERSION_ID
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_GOOGLE_ADS_GTAG_ID
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_GOOGLE_ADS_GTAG_ID
+                name: "{{ .Chart.Name }}"
+          - name: REACT_APP_GOOGLE_ADS_PURCHASE_CONVERSION_LABEL
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_GOOGLE_ADS_PURCHASE_CONVERSION_LABEL
+                name: "{{ .Chart.Name }}"
+          # Offline forms (chart forms-flow-ai, values forms-flow-web.offline and forms-flow-edge).
+          - name: REACT_APP_OFFLINE_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_ENABLED
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_EDGE_URL
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_EDGE_URL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_AUTO_SYNC_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_AUTO_SYNC_ENABLED
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_BUNDLES_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_BUNDLES_ENABLED
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_MAX_HOURS
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_MAX_HOURS
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_NETWORK_GOOD_MS
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_NETWORK_GOOD_MS
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_NETWORK_SLOW_MS
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_NETWORK_SLOW_MS
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_NETWORK_UNSTABLE_FAILURES
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_NETWORK_UNSTABLE_FAILURES
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_NETWORK_PROBE_TIMEOUT_MS
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_NETWORK_PROBE_TIMEOUT_MS
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_CONFIRMED_KEPT_HOURS
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_CONFIRMED_KEPT_HOURS
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_METADATA_BATCH_MAX_BYTES
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_METADATA_BATCH_MAX_BYTES
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_METADATA_BATCH_MAX_COUNT
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_METADATA_BATCH_MAX_COUNT
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_DATA_BATCH_MAX_BYTES
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_DATA_BATCH_MAX_BYTES
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_DATA_BATCH_MAX_COUNT
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_DATA_BATCH_MAX_COUNT
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: REACT_APP_OFFLINE_SUPPORT_EMAIL
+            valueFrom:
+              configMapKeyRef:
+                key: REACT_APP_OFFLINE_SUPPORT_EMAIL
+                name: "{{ .Chart.Name }}"
           {{- if .Values.extraEnvVars }}
           {{- include "common.tplvalues.render" (dict "value" .Values.extraEnvVars "context" $) | nindent 8 }}
           {{- end }}

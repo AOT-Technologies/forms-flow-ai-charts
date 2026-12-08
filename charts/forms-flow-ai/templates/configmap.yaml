@@ -14,6 +14,11 @@ data:
     DATABASE_SERVICE_NAME: {{ ternary (tpl .Values.formsflowdb.postgresql.fullnameOverride .) "<DEFINE_ME>" .Values.formsflowdb.postgresql.enabled | quote }}
     BPM_API_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/camunda
     BPM_API_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-bpm" "service" "name") . }}:{{ tpl (index .Values "forms-flow-bpm" "service" "port") . }}/camunda
+    # forms-flow-process-gateway: the API, admin, web app and offline worker call
+    # the process engine through it (BPM_API_URL stays the Camunda address).
+    PROCESS_GATEWAY_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}{{ index .Values "forms-flow-process-gateway" "path" }}
+    PROCESS_GATEWAY_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-process-gateway" "service" "name") . }}:{{ tpl (index .Values "forms-flow-process-gateway" "service" "port") . }}
+    BPM_API_URL_PREFIX: {{ index .Values "forms-flow-process-gateway" "apiPrefix" | quote }}
     KEYCLOAK_JWT_OIDC_ALGORITHMS: "RS256"
     KEYCLOAK_JWT_OIDC_CACHING_ENABLED: "True"
     KEYCLOAK_JWT_OIDC_JWKS_CACHE_TIMEOUT: "300"
@@ -28,6 +33,10 @@ data:
     FORMIO_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-forms" "service" "name") . }}:{{ tpl (index .Values "forms-flow-forms" "service" "port") . }}
     WEB_API_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/webapi
     WEB_API_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-api" "service" "name") . }}:{{ tpl (index .Values "forms-flow-api" "service" "port") . }}
+    FORMSFLOW_API_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/webapi
+    AI_ASSISTANT_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}{{ index .Values "forms-flow-ai-assistant" "path" }}
+    AI_ASSISTANT_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-ai-assistant" "service" "name") . }}:{{ tpl (index .Values "forms-flow-ai-assistant" "service" "port") . }}
+    DATA_ANALYSIS_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/analysis
     FORMIO_DB_PORT: "{{ .Values.mongodb.service.ports.mongodb }}"
     FORMSFLOW_WEB_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}
     FORMSFLOW_ADMIN_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/admin/api/v1
@@ -53,23 +62,56 @@ data:
     CHROME_DRIVER_PATH: "/usr/local/bin/chromedriver"
     CHROME_DRIVER_TIMEOUT: "{{ .Values.ChromeDriverTimeOut }}"
     ENABLE_CHATBOT: "{{ .Values.EnableChatBot }}"
-    CHATBOT_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/analysis/conversations
-    CHATBOT_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-data-analysis" "service" "name") . }}:{{ tpl (index .Values "forms-flow-data-analysis" "service" "port") . }}/conversations
+    CHATBOT_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/webapi/conversations
     ENABLE_LOW_CODE_DESIGNER: "false"
     ELASTIC_SERVER: "{{ .Values.elastic_server }}"
     REDIS_URL: "{{ .Values.redis_url }}"
     IPAAS_EMBED_BASE_URL: "{{ .Values.ipaas.embed_base_url }}"
     IPAAS_API_BASE_URL: "{{ .Values.ipaas.api_base_url }}"
-    CONFIGURE_LOGS: "{{ .Values.configure_logs }}"
     KEYCLOAK_URL_HTTP_RELATIVE_PATH: {{ index .Values "forms-flow-idm" "context-path" }}
     GUNICORN_WORKERS: "{{ .Values.gunicorn_workers }}"
     GUNICORN_THREADS: "{{ .Values.gunicorn_threads }}"
     GUNICORN_TIMEOUT: "{{ .Values.gunicorn_timeout }}"
     USER_NAME_DISPLAY_CLAIM: "{{ .Values.UsernameDisplayClaim }}"
     ENABLE_COMPACT_FORM_VIEW: "{{ .Values.EnableCompactFormView }}"
-    FORMIO_JWT_EXPIRE: "{{ .Values.formiojwtexpire }}"
+    FORMIO_JWT_EXPIRE: "{{ .Values.FormioJwtExpire }}"
     CONFIGURE_LOGS: "{{ .Values.LogConfiguration }}"
     OTEL_JAVAAGENT_ENABLED: "{{ .Values.otel_javaagent_enabled }}"
     AI_FORM_GENERATION_LIMIT_TRIAL: "{{ .Values.AiFormGenerationLimitTrial }}"
     AI_FORM_GENERATION_LIMIT_PAID: "{{ .Values.AiFormGenerationLimitPaid }}"
     AI_BUILDER_QUOTA_TIMEZONE: "{{ .Values.AiBuilderQuotaTimezone }}"
+    # Offline forms: settings read by more than one component, from values
+    # forms-flow-web.offline, forms-flow-queue, forms-flow-objectstore,
+    # forms-flow-bridge, forms-flow-edge and forms-flow-offline-worker.
+    OFFLINE_ENABLED: "{{ (index .Values "forms-flow-web" "offline").enabled }}"
+    OFFLINE_AUTO_SYNC_ENABLED: "{{ (index .Values "forms-flow-web" "offline").autoSyncEnabled }}"
+    OFFLINE_BUNDLES_ENABLED: "{{ (index .Values "forms-flow-web" "offline").bundlesEnabled }}"
+    OFFLINE_MAX_HOURS: "{{ (index .Values "forms-flow-web" "offline").maxHours }}"
+    OFFLINE_EDGE_URL: {{ (tpl ((index .Values "forms-flow-edge").url | default (printf "https://%s%s" (index .Values "forms-flow-web" "ingress" "hostname") (index .Values "forms-flow-edge").path)) .) | quote }}
+    OFFLINE_NETWORK_GOOD_MS: "{{ (index .Values "forms-flow-web" "offline").network.goodMs }}"
+    OFFLINE_NETWORK_SLOW_MS: "{{ (index .Values "forms-flow-web" "offline").network.slowMs }}"
+    OFFLINE_NETWORK_UNSTABLE_FAILURES: "{{ (index .Values "forms-flow-web" "offline").network.unstableFailures }}"
+    OFFLINE_NETWORK_PROBE_TIMEOUT_MS: "{{ (index .Values "forms-flow-web" "offline").network.probeTimeoutMs }}"
+    OFFLINE_CONFIRMED_KEPT_HOURS: "{{ (index .Values "forms-flow-web" "offline").confirmedKeptHours }}"
+    OFFLINE_METADATA_BATCH_MAX_BYTES: "{{ (index .Values "forms-flow-web" "offline").metadataBatchMaxBytes }}"
+    OFFLINE_METADATA_BATCH_MAX_COUNT: "{{ (index .Values "forms-flow-web" "offline").metadataBatchMaxCount }}"
+    OFFLINE_DATA_BATCH_MAX_BYTES: "{{ (index .Values "forms-flow-web" "offline").dataBatchMaxBytes }}"
+    OFFLINE_DATA_BATCH_MAX_COUNT: "{{ (index .Values "forms-flow-web" "offline").dataBatchMaxCount }}"
+    OFFLINE_CUSTOM_SUBMISSION_ENABLED: "{{ (index .Values "forms-flow-offline-worker").customSubmissionEnabled }}"
+    OFFLINE_WORKER_CLIENT_ID: "{{ (index .Values "forms-flow-offline-worker").clientid }}"
+    OFFLINE_WORKER_KEY_ID: "{{ (index .Values "forms-flow-offline-worker").keyId }}"
+    OFFLINE_WORKER_PUBLIC_KEY: {{ (index .Values "forms-flow-offline-worker").publicKey | quote }}
+    OFFLINE_ON_BEHALF_LEEWAY_S: "{{ (index .Values "forms-flow-offline-worker").onBehalfLeewayS }}"
+    OFFLINE_REPLAY_REDIS_URL: "{{ (index .Values "forms-flow-offline-worker").replayRedisUrl }}"
+    OFFLINE_WORKER_TRACE_ENABLED: "{{ (index .Values "forms-flow-offline-worker").traceEnabled }}"
+    OFFLINE_BRIDGE_TRACE_ENABLED: "{{ (index .Values "forms-flow-bridge").traceEnabled }}"
+
+    OFFLINE_QUEUE_MAX_HOURS: "{{ (index .Values "forms-flow-queue").maxHours }}"
+    OFFLINE_QUEUE_MAX_WAIT_DAYS: "{{ (index .Values "forms-flow-queue").maxWaitDays }}"
+    OFFLINE_NATS_URL: nats://{{ tpl (index .Values "forms-flow-queue").service.name . }}:{{ tpl (index .Values "forms-flow-queue").service.port . }}
+    OFFLINE_OBJECTSTORE_ENDPOINT_URL: http://{{ tpl (index .Values "forms-flow-objectstore").service.name . }}:{{ tpl (index .Values "forms-flow-objectstore").service.port . }}
+    OFFLINE_OBJECTSTORE_BUCKET_NAME: "{{ (index .Values "forms-flow-objectstore").bucket }}"
+    OFFLINE_OBJECTSTORE_REGION: "{{ (index .Values "forms-flow-objectstore").region }}"
+    API_LOG_ROTATION_WHEN: "{{ (index .Values "forms-flow-api").logRotationWhen }}" 
+    API_LOG_ROTATION_INTERVAL: "{{ (index .Values "forms-flow-api").logRotationInterval }}" 
+    API_LOG_BACKUP_COUNT:  "{{ (index .Values "forms-flow-api").logBackupCount }}"
