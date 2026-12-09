@@ -1,5 +1,8 @@
 {{- $edition := include "forms-flow-idm.edition" . }}
 {{- $path := include "forms-flow-idm.keycloak.path" . }}
+{{- if and .Values.mcpEnabled (not .Values.mcpUrl) }}
+{{- fail "mcpUrl is required when mcpEnabled is true: the public URL of forms-flow-mcp, for example https://mcp.example.com" }}
+{{- end }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:

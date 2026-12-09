@@ -10,6 +10,10 @@ This chart bootstraps a forms-flow-admin deployment on a [Kubernetes](https://ku
 
 ## Installing the Chart
 
+The admin API logs in to Keycloak with the `forms-flow-admin` client, which no imported realm has. Create it
+first: see "Multi-tenant installations with forms-flow-admin" in the forms-flow-idm chart's README
+(`secure_realm.py create-clients`). Without it the admin API cannot create tenants.
+
 To install the chart with the release name `forms-flow-admin`:
 
 ```console

@@ -92,7 +92,11 @@ Secret `forms-flow-ai-keycloak-clients`, with these keys:
 - **GitOps (Argo CD, Flux, `helm template`):** these render without access to the cluster, so the chart cannot see
   the Secret it made before and would generate new values at every render. Create the Secret yourself, with the
   keys above, and set `keycloakClients.existingSecret` to its name. Use the same name as
-  `formsflow.keycloakClientsSecret` in the other formsflow.ai charts.
+  `formsflow.keycloakClientsSecret` in the other formsflow.ai charts. Do the same for the websocket key: set
+  `websocket_encrypt_key`, or create a Secret with the key `WEBSOCKET_ENCRYPT_KEY` and set
+  `websocketKeyExistingSecret` here and `formsflow.websocketKeySecret` in forms-flow-bpm.
+  A render that cannot see the cluster stops with a message until these are set. To only inspect the output of
+  `helm template`, add `--set keycloakClients.allowRenderWithoutCluster=true`; the values in it are new each time.
 - To replace a secret, change it in Keycloak and in the Secret together. `secure_realm.py rotate-secret` in the
   formsflow.ai repository does the Keycloak part.
 

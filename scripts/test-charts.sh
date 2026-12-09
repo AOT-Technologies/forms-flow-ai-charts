@@ -37,7 +37,9 @@ count() { grep -cF -- "$1" "$OUT"; }
 
 PUBLISHED_1="e4bdbd25-1467-4f7f-b993-bc4b1944c943"
 PUBLISHED_2="786001d6-68a8-4519-903c-bc5b5a870d68"
-AI=(--set Domain=example.com)
+# helm template cannot see a cluster; the guard against regenerating secrets is tested on its own below.
+AI_BARE=(--set Domain=example.com)
+AI=("${AI_BARE[@]}" --set keycloakClients.allowRenderWithoutCluster=true)
 IDM=(--set keycloak.ingress.hostname=kc.example.com --set keycloak.customizations.image.tag=v0.0.0)
 
 echo "== dependencies and lint"
@@ -51,7 +53,7 @@ echo "== forms-flow-ai: Keycloak client secrets"
 render forms-flow-ai "${AI[@]}" || fail "forms-flow-ai renders"
 hasnt "$PUBLISHED_1" "no published secret in the default render"
 hasnt "$PUBLISHED_2" "no second published secret in the default render"
-hasnt "KEYCLOAK_CLIENTSECRET:" "the shared Secret no longer holds a client secret"
+hasnt "KEYCLOAK_CLIENTSECRET:" "ee, new installation: the shared Secret holds no client secret"
 has 'name: "forms-flow-ai-keycloak-clients"' "the client-secrets Secret is rendered"
 has "helm.sh/resource-policy: keep" "Helm never deletes the client-secrets Secret"
 for key in BPM WEBAPI GATEWAY MCP ADMIN TENANT_BPM; do has "KEYCLOAK_${key}_CLIENT_SECRET:" "key KEYCLOAK_${key}_CLIENT_SECRET"; done
@@ -72,6 +74,16 @@ has "KEYCLOAK_BPM_CLIENT_SECRET: \"$ce_value\"" "ce: bpm uses the given secret"
 has "KEYCLOAK_WEBAPI_CLIENT_SECRET: \"$ce_value\"" "ce: webapi shares it"
 hasnt "KEYCLOAK_GATEWAY_CLIENT_SECRET: \"$ce_value\"" "ce: the gateway secret is still generated"
 has 'KEYCLOAK_WEBAPI_CLIENTID: "forms-flow-bpm"' "ce: webapi uses the forms-flow-bpm client"
+has 'KEYCLOAK_CLIENTSECRET: "the-ce-secret"' "ce: KEYCLOAK_CLIENTSECRET is kept for one release (charts not upgraded yet)"
+
+echo "== forms-flow-ai: renders without the cluster"
+refuses "keycloakClients: this render cannot see the cluster" "client secrets are not generated without the cluster" forms-flow-ai "${AI_BARE[@]}" --set websocket_encrypt_key=my-own-websocket-key
+refuses "WEBSOCKET_ENCRYPT_KEY: this render cannot see the cluster" "the websocket key is not generated without the cluster" forms-flow-ai "${AI_BARE[@]}" --set keycloakClients.existingSecret=my-secret
+render forms-flow-ai "${AI_BARE[@]}" --set keycloakClients.existingSecret=my-secret --set websocket_encrypt_key=my-own-websocket-key \
+  && pass "renders without the cluster when both are given" || fail "renders without the cluster when both are given"
+render forms-flow-ai "${AI_BARE[@]}" --set keycloakClients.existingSecret=my-secret --set websocketKeyExistingSecret=my-ws \
+  && pass "renders without the cluster with websocketKeyExistingSecret" || fail "renders with websocketKeyExistingSecret"
+hasnt "WEBSOCKET_ENCRYPT_KEY:" "websocketKeyExistingSecret: Secret forms-flow-ai has no websocket key"
 
 echo "== forms-flow-ai: websocket key"
 render forms-flow-ai "${AI[@]}" || fail "forms-flow-ai renders"
@@ -84,10 +96,13 @@ for old in "FormsFlow.AI" "giert989jkwrgb@DR55"; do
 done
 render forms-flow-ai "${AI[@]}" --set websocket_encrypt_key=my-own-websocket-key || fail "renders with an own websocket key"
 has 'WEBSOCKET_ENCRYPT_KEY: "my-own-websocket-key"' "an own websocket key is kept"
-for chart in forms-flow-bpm forms-flow-web; do
-  render "$chart" || { fail "$chart renders"; continue; }
-  has "checksum/websocket-key:" "$chart: restarts when the websocket key changes"
-done
+render forms-flow-bpm || fail "forms-flow-bpm renders"
+has "checksum/websocket-key:" "forms-flow-bpm: restarts when the websocket key changes"
+if grep -A4 -F -- "- name: WEBSOCKET_ENCRYPT_KEY" "$OUT" | grep -qF -- 'name: "forms-flow-ai"'; then pass "forms-flow-bpm: websocket key from Secret forms-flow-ai by default"; else fail "forms-flow-bpm: websocket key source (default)"; fi
+render forms-flow-bpm --set formsflow.websocketKeySecret=my-ws || fail "forms-flow-bpm renders with websocketKeySecret"
+if grep -A4 -F -- "- name: WEBSOCKET_ENCRYPT_KEY" "$OUT" | grep -qF -- 'name: "my-ws"'; then pass "forms-flow-bpm: websocket key from formsflow.websocketKeySecret"; else fail "forms-flow-bpm: websocketKeySecret not used"; fi
+render forms-flow-web || fail "forms-flow-web renders"
+hasnt "REACT_APP_WEBSOCKET_ENCRYPT_KEY" "forms-flow-web: the websocket key is not sent to the browser"
 
 echo "== services read their own client"
 check_service() {  # <chart> <env var> <key>
@@ -132,6 +147,7 @@ has "podManagementPolicy: Parallel" "StatefulSet podManagementPolicy is unchange
 [ "$(count 'app.kubernetes.io/name: keycloak')" -ge 4 ] && pass "selector label name=keycloak is unchanged" || fail "selector label name=keycloak"
 [ "$(count 'app.kubernetes.io/component: keycloak')" -ge 4 ] && pass "selector label component=keycloak is unchanged" || fail "selector label component=keycloak"
 has 'KC_HOSTNAME: "https://kc.example.com/auth"' "Keycloak's public URL"
+has "name: forms-flow-idm-keycloak-externaldb" "external DB Secret keeps the Bitnami name"
 
 render forms-flow-idm "${IDM[@]}" --set edition=ce || fail "forms-flow-idm renders with edition ce"
 has "image: docker.io/formsflow/keycloak-customizations:v0.0.0" "ce: the realm comes from the ce image"
@@ -139,6 +155,9 @@ has 'value: "ce"' "ce: the secret check is off"
 
 render forms-flow-idm "${IDM[@]}" --set mcpUrl=https://mcp.example.com || fail "forms-flow-idm renders with mcpUrl"
 has 'value: "https://mcp.example.com"' "the MCP URL reaches Keycloak"
+refuses "mcpUrl is required when mcpEnabled is true" "mcpEnabled without mcpUrl is refused" forms-flow-idm "${IDM[@]}" --set mcpEnabled=true
+render forms-flow-idm "${IDM[@]}" --set mcpEnabled=true --set mcpUrl=https://mcp.example.com \
+  && pass "mcpEnabled with mcpUrl renders" || fail "mcpEnabled with mcpUrl renders"
 
 echo
 if [ "$failures" -eq 0 ]; then echo "All chart checks passed."; else echo "$failures chart check(s) FAILED."; fi

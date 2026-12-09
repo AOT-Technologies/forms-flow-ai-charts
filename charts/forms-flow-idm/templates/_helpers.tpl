@@ -59,6 +59,7 @@ The image that holds the realm, themes and extensions.
 {{- .Values.keycloak.auth.existingSecret | default (include "forms-flow-idm.keycloak.fullname" .) -}}
 {{- end }}
 
+{{- /* The Bitnami Keycloak chart's name (<release>-keycloak-externaldb), so an upgrade keeps the same Secret. */}}
 {{- define "forms-flow-idm.keycloak.databaseSecretName" -}}
-{{- .Values.keycloak.externalDatabase.existingSecret | default (printf "%s-externaldb" (include "common.names.fullname" .)) -}}
+{{- .Values.keycloak.externalDatabase.existingSecret | default (printf "%s-externaldb" (include "forms-flow-idm.keycloak.fullname" .)) -}}
 {{- end }}

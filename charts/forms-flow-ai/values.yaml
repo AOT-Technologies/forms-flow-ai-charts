@@ -17,6 +17,11 @@ keycloakClients:
   ## Name of the Secret that the chart creates. It is generated once and never changed or deleted by Helm.
   ## The other formsflow.ai charts read it as formsflow.keycloakClientsSecret.
   secretName: forms-flow-ai-keycloak-clients
+  ## A render that cannot see the cluster stops instead of generating the client secrets and the websocket key
+  ## again (they would change at every render). true accepts new values at every render, e.g. to inspect the
+  ## output of helm template. With GitOps, set existingSecret and websocket_encrypt_key or
+  ## websocketKeyExistingSecret instead.
+  allowRenderWithoutCluster: false
   webapiClientId: forms-flow-webapi
   mcpClientId: forms-flow-mcp
   adminClientId: forms-flow-admin
@@ -257,9 +262,14 @@ mongodb:
       enabled: false
       runAsUser: 1001
 
-## Key that forms-flow-bpm and forms-flow-web share to encrypt the token on the BPM socket. Leave empty:
-## it is generated once and kept on upgrades. A value published by earlier releases is replaced.
+## Key with which forms-flow-bpm encrypts the token on the BPM socket. Leave empty: it is generated once and
+## kept on upgrades. A value published by earlier releases is replaced. Renders without the cluster (helm
+## template, Argo CD, Flux) cannot keep it: set it here, use websocketKeyExistingSecret, or see
+## keycloakClients.allowRenderWithoutCluster.
 websocket_encrypt_key: ""
+## Name of a Secret that you manage with the key WEBSOCKET_ENCRYPT_KEY. Then Secret forms-flow-ai has no
+## websocket key; set forms-flow-bpm's formsflow.websocketKeySecret to the same name.
+websocketKeyExistingSecret: ""
 insight_api_key: ""
 redis_host: ""
 redis_port: ""

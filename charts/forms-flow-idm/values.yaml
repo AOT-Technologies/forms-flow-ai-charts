@@ -11,6 +11,9 @@ formsflow:
 ## Public URL of forms-flow-mcp, for example https://mcp.example.com. Keycloak allows the MCP login only
 ## from it. Leave empty when MCP is not deployed.
 mcpUrl: ""
+## true when forms-flow-mcp is deployed: rendering then stops if mcpUrl is empty, instead of Keycloak allowing
+## the MCP login only from the localhost URL of the realm.
+mcpEnabled: false
 ## Keycloak runs from the official image. These are all the values this chart reads; the values of the
 ## Bitnami Keycloak chart that earlier versions passed through are not read any more.
 keycloak:
@@ -23,7 +26,8 @@ keycloak:
   ## The formsflow.ai realm, themes and extensions are copied from this image before Keycloak starts.
   ## @param keycloak.customizations.image.repository Default: formsflow/keycloak-customizations-ee, or
   ##        formsflow/keycloak-customizations with edition: ce
-  ## @param keycloak.customizations.image.tag Required. The formsflow.ai version to install, for example v8.4.0.
+  ## @param keycloak.customizations.image.tag Required. The formsflow.ai version to install: at least the first
+  ##        release with the Keycloak hardening (FWF-6781); v8.4.0 and earlier are from before it.
   ##        The realm in this image must match the services: a tag from before the security hardening
   ##        holds a realm with a published client secret.
   customizations:

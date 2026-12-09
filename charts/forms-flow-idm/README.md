@@ -41,11 +41,29 @@ Two values have no default:
 | Value | Meaning |
 |---|---|
 | `keycloak.ingress.hostname` | The public host name of Keycloak. Keycloak is served at `https://<hostname>/auth/` |
-| `keycloak.customizations.image.tag` | The formsflow.ai version, for example `v8.4.0`. The realm in this image must match your services |
+| `keycloak.customizations.image.tag` | The formsflow.ai version. The realm in this image must match your services |
 
 Do not use a `keycloak-customizations` tag from before the security hardening with `edition: ee`. Its realm holds a
 client secret that is published in the formsflow.ai repositories, and the services of this release cannot log in to
-it.
+it. **Minimum tag:** the first formsflow.ai release that includes the Keycloak hardening (FWF-6781); `v8.4.0` and
+earlier are from before it. The chart does not check the tag, so install the charts only together with that
+release.
+
+The `-ee` realm image may be in a private registry. Then create an image pull secret in the namespace and pass it
+with `--set keycloak.imagePullSecrets[0]=<pull secret name>`; it is used for both images.
+
+**Multi-tenant installations with forms-flow-admin:** no imported realm has the `forms-flow-admin` client that the
+admin API logs in with. After Keycloak is up, create it (and any other missing client) with
+`secure_realm.py create-clients` from forms-flow-ai-ee `forms-flow-idm/migration`, with the Secret
+`forms-flow-ai-keycloak-clients` as the env file, as in "Helm installations" of its `SECURE_REALM.md`:
+
+```console
+kubectl -n <namespace> get secret forms-flow-ai-keycloak-clients \
+  -o go-template='{{range $k, $v := .data}}{{$k}}={{$v | base64decode}}{{"\n"}}{{end}}' > clients.env
+uv run secure_realm.py create-clients --multitenant --env-file clients.env --apply
+```
+
+Keep `clients.env` outside any repository and delete it afterwards. Then install forms-flow-admin.
 
 ## Startup check
 
@@ -77,6 +95,7 @@ Set `edition` to the same value as in the forms-flow-ai chart.
 | `formsflow.configmap` | Name of the forms-flow-ai ConfigMap | `forms-flow-ai` |
 | `formsflow.keycloakClientsSecret` | Name of the Secret with the Keycloak client secrets | `forms-flow-ai-keycloak-clients` |
 | `mcpUrl` | Public URL of forms-flow-mcp. Keycloak allows the MCP login only from it. Empty when MCP is not deployed | `""` |
+| `mcpEnabled` | `true` when forms-flow-mcp is deployed: rendering then stops when `mcpUrl` is empty | `false` |
 | `existingSecret` | Name of an existing Secret with extra environment variables for Keycloak, in place of the chart's `forms-flow-idm` Secret. Then set `keycloak.extraEnvVarsSecret` to the same name | `""` |
 
 ### Keycloak parameters
