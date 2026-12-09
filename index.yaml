@@ -12,6 +12,23 @@ entries:
     version: v0.2.0
   forms-flow-admin:
   - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:56.217867578Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-admin is a component for managing apis provided by formsflow.
+    digest: 9655ed71379edb7b0c6b8272cbcf157df0f5f7794ce2f6759960811630a4277f
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-admin
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-admin-v8.4.2/forms-flow-admin-v8.4.2.tgz
+    version: v8.4.2
+  - apiVersion: v2
     appVersion: 8.4.0
     created: "2026-11-18T08:33:30.347542213Z"
     dependencies:
@@ -375,6 +392,27 @@ entries:
     - https://github.com/AOT-Technologies/helm-charts/releases/download/forms-flow-admin-v1.0.0/forms-flow-admin-v1.0.0.tgz
     version: v1.0.0
   forms-flow-ai:
+  - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:56.519612374Z"
+    dependencies:
+    - condition: postgresql-ha.enabled
+      name: postgresql-ha
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.0.15
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      version: 2.27.0
+    - condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.5.24
+    digest: a4e8201a469701003bf44c42ffd08da72fb4de01b8af79e80a63bfd549d3fc30
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-ai
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-ai-v8.4.2/forms-flow-ai-v8.4.2.tgz
+    version: v8.4.2
   - apiVersion: v2
     created: "2026-11-18T08:33:30.651870643Z"
     dependencies:
@@ -1018,6 +1056,27 @@ entries:
     version: v1.0.0
   forms-flow-analytics:
   - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:56.814122405Z"
+    dependencies:
+    - condition: redis.enabled
+      name: redis
+      repository: https://charts.bitnami.com/bitnami
+      version: ^19.1.0
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: ^15.2.0
+    description: forms-flow-analytics leverages Redash to build interactive dashboards
+      and gain insights provided by formsflow.
+    digest: 11b1e93cd349bce6149eae60dba03c0a1780ed88a29812bf631777ea9db42155
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-analytics
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-analytics-v8.4.2/forms-flow-analytics-v8.4.2.tgz
+    version: v8.4.2
+  - apiVersion: v2
     appVersion: 8.3.0
     created: "2026-11-18T08:33:30.931413096Z"
     dependencies:
@@ -1494,6 +1553,25 @@ entries:
     version: v0.2.0
   forms-flow-api:
   - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:57.057060669Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-api is an adaptive tier for correlating form management,
+      BPM and analytics together. The goal of the REST API is to provide access to
+      all relevant interfaces of the system provided by formsflow.
+    digest: c66feb3dc9cb7b4c4c3dc823c1cd8b107e9ac1fc9ee88a43978aa007abd82360
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-api
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-api-v8.4.2/forms-flow-api-v8.4.2.tgz
+    version: v8.4.2
+  - apiVersion: v2
     appVersion: v8.4.0
     created: "2026-11-18T08:33:31.210901067Z"
     dependencies:
@@ -1882,6 +1960,24 @@ entries:
     - https://github.com/AOT-Technologies/helm-charts/releases/download/forms-flow-api-v1.0.0/forms-flow-api-v1.0.0.tgz
     version: v1.0.0
   forms-flow-bpm:
+  - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:57.283031929Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-bpm is a component which leverages Camunda for workflow
+      and decision automation and its provided by formsflow.
+    digest: 1728da381b75584d45f2a937d3ad37a31863bedf4a91b3fb07e294367f6d3c75
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-bpm
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-bpm-v8.4.2/forms-flow-bpm-v8.4.2.tgz
+    version: v8.4.2
   - apiVersion: v2
     appVersion: 8.4.0
     created: "2026-11-18T08:33:31.509090104Z"
@@ -2608,6 +2704,25 @@ entries:
     version: v1.0.0
   forms-flow-data-layer:
   - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:57.541231379Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-data-layer is an adaptive tier for connecting all databases
+      together. The goal of the REST API is to provide access to all relevant interfaces
+      of the system, provided by formsflow.
+    digest: 37ecbaa5f9177c827a804e73805ea9b691003829380eeea17c77ad07a014b973
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-data-layer
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-data-layer-v8.4.2/forms-flow-data-layer-v8.4.2.tgz
+    version: v8.4.2
+  - apiVersion: v2
     appVersion: 8.3.0
     created: "2026-11-18T08:33:31.786876238Z"
     dependencies:
@@ -2684,6 +2799,24 @@ entries:
     - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-data-layer-v8.3.0/forms-flow-data-layer-v8.3.0.tgz
     version: v8.3.0
   forms-flow-documents-api:
+  - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:57.763429909Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-documents-api is to generate pdf with form submission
+      data and it's provided by formsflow.
+    digest: 4e9624284c9854567c2ae37e9cb0ae514f74493128b1650936b116cdd6542a31
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-documents-api
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-documents-api-v8.4.2/forms-flow-documents-api-v8.4.2.tgz
+    version: v8.4.2
   - apiVersion: v2
     appVersion: 8.4.0
     created: "2026-11-18T08:33:32.064334323Z"
@@ -3027,6 +3160,25 @@ entries:
     - https://github.com/AOT-Technologies/helm-charts/releases/download/forms-flow-documents-api-v1.0.2/forms-flow-documents-api-v1.0.2.tgz
     version: v1.0.2
   forms-flow-forms:
+  - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:58.046802085Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-forms is a component which leverages form.io to build
+      "serverless" data management applications using a simple drag-and-drop form
+      builder interface and its provided by formsflow.
+    digest: ea159892ebf1e6061bb451314d4932afeeb6df487fae946290c285cd7bcc4aec
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-forms
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-forms-v8.4.2/forms-flow-forms-v8.4.2.tgz
+    version: v8.4.2
   - apiVersion: v2
     appVersion: v8.4.0
     created: "2026-11-18T08:33:32.292729957Z"
@@ -3386,6 +3538,26 @@ entries:
     - https://github.com/AOT-Technologies/helm-charts/releases/download/forms-flow-forms.build-v0.2.0/forms-flow-forms.build-v0.2.0.tgz
     version: v0.2.0
   forms-flow-idm:
+  - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:58.31208279Z"
+    dependencies:
+    - name: keycloak
+      repository: https://charts.bitnami.com/bitnami
+      version: 24.5.0
+    - condition: postgresql-ha.enabled
+      name: postgresql-ha
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.0.15
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      version: 2.27.0
+    digest: b43584b123d5699878e81b4f205e7e48f8b3cdf92889970cb03a8c446cc3d86d
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-idm
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-idm-v8.4.2/forms-flow-idm-v8.4.2.tgz
+    version: v8.4.2
   - apiVersion: v2
     created: "2026-11-18T08:33:32.551723109Z"
     dependencies:
@@ -3934,6 +4106,25 @@ entries:
     version: v0.1.10
   forms-flow-mcp:
   - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:58.600968508Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-mcp is esigned to seamlessly integrate with forms-flow
+      components, enabling efficient communication between MCP clients and backend
+      services provided by formsflow.
+    digest: 1b3384dbac39874b5f99621bcaf63a97296c0390649751fbb094d5b22da74656
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-mcp
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-mcp-v8.4.2/forms-flow-mcp-v8.4.2.tgz
+    version: v8.4.2
+  - apiVersion: v2
     appVersion: 8.4.0
     created: "2026-11-18T08:33:32.815207232Z"
     dependencies:
@@ -4009,6 +4200,24 @@ entries:
     - https://github.com/AOT-Technologies/helm-charts/releases/download/forms-flow-mongodb-v1.0.0/forms-flow-mongodb-v1.0.0.tgz
     version: v1.0.0
   forms-flow-web:
+  - apiVersion: v2
+    appVersion: v7.3.1
+    created: "2026-12-09T13:23:58.85803099Z"
+    dependencies:
+    - name: common
+      repository: https://charts.bitnami.com/bitnami
+      tags:
+      - bitnami-common
+      version: 2.27.0
+    description: forms-flow-web delivers progressive web application with React provided
+      by formsflow.
+    digest: fccb7ea843deedfc35ff6ce50f20022ba0700c7202f795090f3c393e31c3ee8f
+    icon: https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png
+    name: forms-flow-web
+    type: application
+    urls:
+    - https://github.com/AOT-Technologies/forms-flow-ai-charts/releases/download/forms-flow-web-v8.4.2/forms-flow-web-v8.4.2.tgz
+    version: v8.4.2
   - apiVersion: v2
     appVersion: v8.4.0
     created: "2026-11-18T08:33:33.070276317Z"
@@ -4389,4 +4598,4 @@ entries:
     urls:
     - https://github.com/AOT-Technologies/helm-charts/releases/download/forms-flow-webapi.build-v0.2.0/forms-flow-webapi.build-v0.2.0.tgz
     version: v0.2.0
-generated: "2026-11-18T08:33:33.072437984Z"
+generated: "2026-12-09T13:23:58.859418387Z"
