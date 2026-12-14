@@ -45,7 +45,7 @@ data:
     FORMSFLOW_ADMIN_BASE_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-admin" "service" "name") . }}:{{ tpl (index .Values "forms-flow-admin" "service" "port") . }}/api
     MODEL_ID: "Seethal/sentiment_analysis_generic_dataset"
     INSIGHT_API_URL: https://{{ tpl (index .Values "forms-flow-web" "ingress" "hostname") . }}/redash
-    INSIGHT_API_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-analytics" "service" "name") . }}:{{ tpl (index .Values "forms-flow-analytics" "service" "port") . }}
+    INSIGHT_API_SERVICE_URL: http://{{ tpl (index .Values "forms-flow-analytics" "service" "name") . }}:{{ tpl (index .Values "forms-flow-analytics" "service" "port") . }}/redash
     KEYCLOAK_ENABLE_CLIENT_AUTH: "{{ index .Values "forms-flow-idm" "keycloak" "EnableKeycloakClientAuth" }}"
     MULTI_TENANCY_ENABLED: "{{ index .Values "forms-flow-web" "EnableMultitenant" }}"
     NODE_ENV: "production"

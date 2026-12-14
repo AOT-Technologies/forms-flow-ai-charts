@@ -60,6 +60,8 @@
     BPM_API_URL_PREFIX            /api/v1
 
 ### Changed
+  INSIGHT_API_SERVICE_URL now includes the /redash path suffix to match
+  forms-flow-analytics' SCRIPT_NAME.
   CHATBOT_URL is now https://<web host>/webapi/conversations (was the
   removed forms-flow-data-analysis' /analysis/conversations).
 
