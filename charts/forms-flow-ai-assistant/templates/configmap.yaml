@@ -1,0 +1,47 @@
+{{- $c := .Values.configuration }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: forms-flow-ai-assistant
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  FORMSFLOW_API_CORS_ORIGINS: {{ $c.corsOrigins | default "*" | quote }}
+
+  # AWS S3 configuration
+  AI_ASSISTANT_S3_BUCKET: {{ $c.s3.bucket | quote }}
+  AI_ASSISTANT_S3_REGION: {{ $c.s3.region | quote }}
+  AI_ASSISTANT_S3_CONNECT_TIMEOUT_SECONDS: {{ $c.s3.connectTimeoutSeconds | default "5" | quote }}
+  AI_ASSISTANT_S3_READ_TIMEOUT_SECONDS: {{ $c.s3.readTimeoutSeconds | default "20" | quote }}
+  AI_ASSISTANT_S3_MAX_RETRIES: {{ $c.s3.maxRetries | default "2" | quote }}
+
+  # AI Assistant configuration
+  AI_ASSISTANT_MAX_FILE_SIZE_MB: {{ $c.aiAssistant.maxFileSizeMb | default "10" | quote }}
+  AI_ASSISTANT_EMBEDDING_DIMENSIONS: {{ $c.aiAssistant.embeddingDimensions | default "1536" | quote }}
+  AI_ASSISTANT_EMBED_BATCH_SIZE: {{ $c.aiAssistant.embedBatchSize | default "100" | quote }}
+  AI_ASSISTANT_MAX_MESSAGE_CHARS: {{ $c.aiAssistant.maxMessageChars | default "4000" | quote }}
+  AI_ASSISTANT_MAX_ANSWER_TOKENS: {{ $c.aiAssistant.maxAnswerTokens | default "1000" | quote }}
+  AI_ASSISTANT_LLM_TIMEOUT_SECONDS: {{ $c.aiAssistant.llmTimeoutSeconds | default "60" | quote }}
+  AI_ASSISTANT_MAX_CONTEXT_CHARS: {{ $c.aiAssistant.maxContextChars | default "20000" | quote }}
+  AI_ASSISTANT_MAX_SOURCE_TOKENS: {{ $c.aiAssistant.maxSourceTokens | default "50000" | quote }}
+  AI_ASSISTANT_MAX_HISTORY_TOKENS: {{ $c.aiAssistant.maxHistoryTokens | default "3000" | quote }}
+  AI_ASSISTANT_REQUEUE_STRANDED_JOBS: {{ $c.aiAssistant.requeueStrandedJobs | default "true" | quote }}
+
+  # Backend configuration
+  RETRIEVAL_PROFILE: {{ $c.backend.retrievalProfile | default "vector" | quote }}
+  VECTOR_STORE_BACKEND: {{ $c.backend.vectorStoreBackend | default "pgvector" | quote }}
+  OBJECT_STORE_BACKEND: {{ $c.backend.objectStoreBackend | default "s3" | quote }}
+  JOB_QUEUE_BACKEND: {{ $c.backend.jobQueueBackend | default "pgqueuer" | quote }}
+
+  # Logging rotation
+  API_LOG_ROTATION_WHEN: {{ $c.logging.rotationWhen | default "d" | quote }}
+  API_LOG_ROTATION_INTERVAL: {{ $c.logging.rotationInterval | default "1" | quote }}
+  API_LOG_BACKUP_COUNT: {{ $c.logging.backupCount | default "7" | quote }}
+
+  # OpenTelemetry
+  ENABLE_OPENTELEMETRY: {{ $c.openTelemetry.enabled | default "false" | quote }}
+  OTLP_ENDPOINT: {{ $c.openTelemetry.endpoint | default "" | quote }}

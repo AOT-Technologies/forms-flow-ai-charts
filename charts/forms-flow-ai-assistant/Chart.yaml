@@ -1,0 +1,13 @@
+apiVersion: v2
+name: forms-flow-ai-assistant
+description: "formsflow.ai AI Assistant: vector search, document ingestion (S3), RAG, and AI capabilities."
+icon: "https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png"
+version: 8.5.0
+type: application
+appVersion: "v8.4.0"
+dependencies:
+- name: common
+  repository: https://charts.bitnami.com/bitnami
+  tags:
+  - bitnami-common
+  version: 2.27.0

@@ -4,7 +4,7 @@ image:
   repository: formsflow/forms-flow-ai-admin
   pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v7.3.0"
+  tag: "v8.4.0"
     ## Optionally specify an array of imagePullSecrets (secrets must be manually created in the namespace)
   ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   ## Example:
@@ -584,4 +584,20 @@ stripePublishableKey: ""
 
 stripePricingTableId: ""
 
-trialPeriod: ""
+trialPeriod: "30"
+
+freePlanName: "Go"
+
+freePlanSubmissionLimit: "250"
+
+redisEnabled: "true"
+
+redisCluster: "false"
+
+redisUrl: "redis://redis-exporter:6379/1"
+
+redisUsageTtl: "2592000"
+
+usageInitLockTtl: "10"
+
+usageInitMaxAttempts: "3"

@@ -1,0 +1,327 @@
+## forms-flow-ai-assistant: AI assistant service for formsflow.ai providing
+## vector search, document ingestion (S3), RAG, and AI capabilities.
+## Keycloak, URLs, and shared secrets come from chart forms-flow-ai's ConfigMap
+## and Secret (formsflow.configmap / formsflow.secret); install it first.
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Docker registry secret names for every image
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+
+replicaCount: 1
+image:
+  registry: docker.io
+  repository: formsflow/forms-flow-ai-assistant-ee
+  pullPolicy: Always
+  tag: "v8.4.0"
+  ## the -ee image is private
+  pullSecrets:
+    - forms-flow-ai-auth
+## @param nameOverride String to partially override common.names.fullname
+nameOverride: ""
+## @param fullnameOverride String to fully override common.names.fullname
+fullnameOverride: ""
+## @param commonLabels Labels to add to all deployed objects
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+commonAnnotations: {}
+
+## Names of the forms-flow-ai ConfigMap and Secret (chart forms-flow-ai).
+formsflow:
+  configmap: forms-flow-ai
+  secret: forms-flow-ai
+
+## @param proxyPath Path the web app calls the assistant under; nginx strips/proxies it
+proxyPath: /assistant
+## @param maxSizePayload Largest request body nginx accepts
+maxSizePayload: 10m
+
+containerPorts:
+  http: 5007
+
+## Database configuration
+database:
+  host: ""
+  port: 5432
+  dbName: ""
+  username: ""
+  password: ""
+  sslmode: "prefer"
+  url: ""
+  existingSecretKey: "DATABASE_URL"
+
+## External database configuration (optional)
+ExternalDatabase:
+  ExistingDatabaseHostKey: ""
+  ExistingDatabasePortKey: ""
+  ExistingDatabaseNameKey: ""
+  ExistingDatabaseUserNameKey: ""
+  ExistingDatabasePasswordKey: ""
+  ExistingDatabaseSslModeKey: ""
+  ExistingDatabaseUrlKey: ""
+  ExistingSecretName: ""
+  ExistingConfigmapName: ""
+
+## OpenAI configuration (retrieved from forms-flow-ai secret by default)
+openai:
+  existingSecretName: ""
+  existingSecretKey: "OPENAI_API_KEY"
+
+## Settings of the AI Assistant itself (this chart's ConfigMap).
+configuration:
+  corsOrigins: "*"
+
+  ## AWS S3 configuration
+  s3:
+    bucket: ""
+    region: "ca-central-1"
+    connectTimeoutSeconds: "5"
+    readTimeoutSeconds: "20"
+    maxRetries: "2"
+
+  ## AI Assistant tuning & limits
+  aiAssistant:
+    maxFileSizeMb: "10"
+    embeddingDimensions: "1536"
+    embedBatchSize: "100"
+    maxMessageChars: "4000"
+    maxAnswerTokens: "1000"
+    llmTimeoutSeconds: "60"
+    maxContextChars: "20000"
+    maxSourceTokens: "50000"
+    maxHistoryTokens: "3000"
+    requeueStrandedJobs: "true"
+
+  ## Backend configuration
+  backend:
+    retrievalProfile: "vector"
+    vectorStoreBackend: "pgvector"
+    objectStoreBackend: "s3"
+    jobQueueBackend: "pgqueuer"
+
+  ## Logging rotation
+  logging:
+    rotationWhen: "d"
+    rotationInterval: "1"
+    backupCount: "7"
+
+  ## OpenTelemetry
+  openTelemetry:
+    enabled: "false"
+    endpoint: ""
+
+## @param tolerations Tolerations for pod assignment
+tolerations: []
+## @param nodeSelector Node labels for pod assignment
+nodeSelector: {}
+## @param affinity Affinity for pod assignment (podAffinityPreset, podAntiAffinityPreset and nodeAffinityPreset are ignored when set)
+affinity: {}
+## @param priorityClassName Pod priority
+priorityClassName: ""
+## @param schedulerName Name of the k8s scheduler (other than default)
+schedulerName: ""
+## @param terminationGracePeriodSeconds Seconds the pod needs to terminate gracefully
+terminationGracePeriodSeconds: ""
+## @param topologySpreadConstraints Topology Spread Constraints for pod assignment
+topologySpreadConstraints: []
+## @param revisionHistoryLimit Number of old replica sets to retain
+revisionHistoryLimit: 10
+## @param progressDeadlineSeconds Time in seconds before deployment status reports failure
+progressDeadlineSeconds: 600
+
+diagnosticMode:
+  ## @param diagnosticMode.enabled Enable diagnostic mode (probes disabled, command overridden)
+  enabled: false
+  command:
+    - sleep
+  args:
+    - infinity
+
+hostAliases: []
+
+serviceAccount:
+  create: true
+  annotations:
+    eks.amazonaws.com/role-arn: ""
+  ## The name of the service account (empty and create true: the fullname)
+  name: ""
+  automountServiceAccountToken: true
+## @param automountServiceAccountToken Mount the Service Account token in the pod
+automountServiceAccountToken: true
+## @param podAnnotations Pod annotations
+podAnnotations: {}
+## @param podLabels Extra labels for the pods
+podLabels: {}
+## @param podAffinityPreset Pod affinity preset (soft or hard)
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset (soft or hard)
+podAntiAffinityPreset: soft
+nodeAffinityPreset:
+  type: ""
+  key: ""
+  values: []
+
+## @param podSecurityContext.enabled Enable the pods' Security Context
+podSecurityContext:
+  enabled: false
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 1001
+## @param containerSecurityContext.enabled Enable the containers' Security Context
+containerSecurityContext:
+  enabled: false
+  seLinuxOptions: {}
+  runAsUser: 1001
+  runAsGroup: 1001
+  runAsNonRoot: false
+  privileged: false
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+## @param command Override the default container command
+command: []
+## @param args Override the default container args
+args: []
+## @param lifecycleHooks Lifecycle hooks for the container
+lifecycleHooks: {}
+## @param extraEnvVars Extra environment variables (list of name/value)
+extraEnvVars: []
+## @param extraEnvVarsCM ConfigMap with extra environment variables
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Secret with extra environment variables
+extraEnvVarsSecret: ""
+## @param extraVolumes Extra volumes for the pod
+extraVolumes: []
+## @param extraVolumeMounts Extra volume mounts for the container
+extraVolumeMounts: []
+## @param initContainers Extra init containers
+initContainers: []
+## @param sidecars Extra sidecar containers
+sidecars: []
+ExtraContainer:
+  ## nginx sidecar: serves the assistant under proxyPath on ingress.servicePort
+  image:
+    registry: docker.io
+    repository: nginxinc/nginx-unprivileged
+    pullPolicy: IfNotPresent
+    tag: "1.28-alpine"
+  resources: {}
+
+existingSecret: ""
+existingConfigmap: ""
+
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 25%
+    maxUnavailable: 25%
+
+ingress:
+  ## @param ingress.enabled Enable the Ingress
+  enabled: true
+  ## @param ingress.ingressClassName IngressClass of the Ingress
+  ingressClassName: "alb"
+  ## @param ingress.pathType Ingress path type
+  pathType: ImplementationSpecific
+  apiVersion: ""
+  controller: default
+  ## @param ingress.hostname Host (evaluated as template)
+  hostname: "forms-flow-web-{{ .Release.Namespace }}.{{ default \"aot-technologies.com\" (default .Values.domain .Values.Domain) }}"
+  ## @param ingress.path Path (evaluated as template); AWS ALB needs "/assistant/*"
+  path: "/assistant/*"
+  ## @param ingress.servicePort Service port the Ingress sends to (the nginx sidecar)
+  servicePort: 8080
+  annotations:
+  labels: {}
+  tls: false
+  selfSigned: false
+  extraHosts: []
+  extraPaths: []
+  extraTls: []
+  secrets: []
+  extraRules: []
+
+## @param pdb.create Create a pod disruption budget
+pdb:
+  create: true
+  minAvailable: ""
+  maxUnavailable: ""
+
+## @param resourcesPreset Resources preset when resources is empty (none, nano, micro, small, medium, large, xlarge, 2xlarge)
+resourcesPreset: "none"
+## @param resources Assistant container requests and limits
+resources:
+  requests:
+    cpu: 800m
+    memory: 2Gi
+  limits:
+    cpu: 900m
+    memory: 3Gi
+
+## Probes on GET /healthz
+startupProbe:
+  enabled: false
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 10
+  successThreshold: 1
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 90
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+  successThreshold: 1
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+  successThreshold: 1
+## @param customStartupProbe Custom startup probe (overrides startupProbe)
+customStartupProbe: {}
+## @param customLivenessProbe Custom liveness probe (overrides livenessProbe)
+customLivenessProbe: {}
+## @param customReadinessProbe Custom readiness probe (overrides readinessProbe)
+customReadinessProbe: {}
+
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: nginx
+      protocol: TCP
+  loadBalancerIP: ""
+  loadBalancerSourceRanges: []
+  externalTrafficPolicy: ""
+  clusterIP: ""
+  annotations: {}
+  sessionAffinity: None
+  sessionAffinityConfig: {}
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 11
+  targetCPU: ""
+  targetMemory: ""
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 120
+      selectPolicy: Max
+      policies: []
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      selectPolicy: Max
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 300

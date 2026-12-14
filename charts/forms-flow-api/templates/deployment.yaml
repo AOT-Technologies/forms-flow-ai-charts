@@ -84,10 +84,16 @@ spec:
               secretKeyRef:
                 key: MONGODB_URI
                 name: "{{ .Values.formsflow.secret }}"
+          # Process engine calls go through forms-flow-process-gateway.
           - name: BPM_API_URL
             valueFrom:
               configMapKeyRef:
-                key: BPM_API_SERVICE_URL
+                key: PROCESS_GATEWAY_SERVICE_URL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: BPM_API_URL_PREFIX
+            valueFrom:
+              configMapKeyRef:
+                key: BPM_API_URL_PREFIX
                 name: "{{ .Values.formsflow.configmap }}"
           - name: BPM_CLIENT_ID
             valueFrom:
@@ -310,6 +316,67 @@ spec:
               configMapKeyRef:
                 key: AI_BUILDER_QUOTA_TIMEZONE
                 name: "{{ .Values.formsflow.configmap }}"
+          # Offline forms (chart forms-flow-ai; the worker's on-behalf tokens).
+          - name: OFFLINE_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_ENABLED
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: OFFLINE_AUTO_SYNC_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_AUTO_SYNC_ENABLED
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: OFFLINE_WORKER_PUBLIC_KEY
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_WORKER_PUBLIC_KEY
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: OFFLINE_WORKER_KEY_ID
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_WORKER_KEY_ID
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: OFFLINE_CUSTOM_SUBMISSION_ENABLED
+            valueFrom:
+              configMapKeyRef:
+                key: OFFLINE_CUSTOM_SUBMISSION_ENABLED
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: API_LOG_ROTATION_WHEN
+            valueFrom:
+              configMapKeyRef:
+                key: API_LOG_ROTATION_WHEN
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: API_LOG_ROTATION_INTERVAL
+            valueFrom:
+              configMapKeyRef:
+                key: API_LOG_ROTATION_INTERVAL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: API_LOG_BACKUP_COUNT
+            valueFrom:
+              configMapKeyRef:
+                key: API_LOG_BACKUP_COUNT
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: PROJECT_NAME
+            valueFrom:
+              configMapKeyRef:
+                key: PROJECT_NAME
+                name: "{{ .Chart.Name }}"
+          - name: ASSETS_S3_BUCKET
+            valueFrom:
+              secretKeyRef:
+                key: ASSETS_S3_BUCKET
+                name: "{{ .Chart.Name }}"
+          - name: ASSETS_S3_PUBLIC_BASE_URL
+            valueFrom:
+              secretKeyRef:
+                key: ASSETS_S3_PUBLIC_BASE_URL
+                name: "{{ .Chart.Name }}"
+          - name: ASSETS_S3_REGION
+            valueFrom:
+              secretKeyRef:
+                key: ASSETS_S3_REGION
+                name: "{{ .Chart.Name }}"
           {{- if .Values.extraEnvVars }}
           {{- include "common.tplvalues.render" (dict "value" .Values.extraEnvVars "context" $) | nindent 8 }}
           {{- end }}

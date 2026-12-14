@@ -4,7 +4,7 @@ image:
   repository: formsflow/forms-flow-webapi
   pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v7.3.0"
+  tag: "v8.4.0"
     ## Optionally specify an array of imagePullSecrets (secrets must be manually created in the namespace)
   ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   ## Example:
@@ -507,6 +507,11 @@ autoscaling:
           value: 1
           periodSeconds: 300
 FormioJWTExpire: "240"
+ProjectName: "forms-flow-api"
+assetsS3:
+  bucket: ""
+  publicBaseUrl: ""
+  region: ""
 database:
   username: "postgres"
   password: "postgres"

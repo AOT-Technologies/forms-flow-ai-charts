@@ -10,7 +10,7 @@ metadata:
   {{- end }}
 data:
   SERVER_MAX_HTTP_REQUEST_HEADER_SIZE: "{{ .Values.camunda.HeaderSize }}"
-  APP_SECURITY_ORIGIN: "*"
+  APP_SECURITY_ORIGIN: "{{ .Values.camunda.securityOrigin }}"
   CAMUNDA_ANALYTICS_DATABASE_SERVICE_NAME: "{{ .Values.camunda.analytics.database }}"
   CAMUNDA_APP_ROOT_LOG_FLAG: "{{ .Values.camunda.logLevel }}"
   CAMUNDA_AUTHORIZATION_FLAG: "{{ .Values.camunda.auth.enabled }}"
@@ -31,4 +31,5 @@ data:
   DATA_BUFFER_SIZE: "{{ tpl .Values.camunda.DataBufferSize .}}"
   IDENTITY_PROVIDER_MAX_RESULT_SIZE: "{{ tpl .Values.camunda.IdentityProviderMaxResultSize .}}"
   SESSION_COOKIE_SECURE: "{{ tpl .Values.camunda.SessionCookieSecure .}}"
-  CAMUNDA_BPM_HISTORY_LEVEL: "audit"
+  CAMUNDA_BPM_HISTORY_LEVEL: "{{ .Values.camunda.historyLevel }}"
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "{{ .Values.camunda.BPM_Management_Endpoints_WEB_Explosure }}"

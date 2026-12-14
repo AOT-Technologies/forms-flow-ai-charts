@@ -85,10 +85,10 @@ spec:
               configMapKeyRef:
                 key: DEBUG
                 name: "{{ .Chart.Name }}"
-          - name: FOMRSFLOW_DATA_LAYER_WORKERS
+          - name: FORMSFLOW_DATA_LAYER_WORKERS
             valueFrom:
               configMapKeyRef:
-                key: FOMRSFLOW_DATA_LAYER_WORKERS
+                key: FORMSFLOW_DATA_LAYER_WORKERS
                 name: "{{ .Chart.Name }}"
           - name: FORMSFLOW_DATALAYER_CORS_ORIGINS
             valueFrom:

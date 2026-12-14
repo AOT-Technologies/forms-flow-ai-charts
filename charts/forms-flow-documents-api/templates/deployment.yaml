@@ -185,6 +185,26 @@ spec:
               configMapKeyRef:
                 key: FORMIO_JWT_EXPIRE
                 name: "{{ .Values.formsflow.configmap }}"
+          - name: API_LOG_ROTATION_WHEN
+            valueFrom:
+              configMapKeyRef:
+                key: API_LOG_ROTATION_WHEN
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: API_LOG_ROTATION_INTERVAL
+            valueFrom:
+              configMapKeyRef:
+                key: API_LOG_ROTATION_INTERVAL
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: API_LOG_BACKUP_COUNT
+            valueFrom:
+              configMapKeyRef:
+                key: API_LOG_BACKUP_COUNT
+                name: "{{ .Values.formsflow.configmap }}"
+          - name: PROJECT_NAME
+            valueFrom:
+              configMapKeyRef:
+                key: PROJECT_NAME
+                name: "{{ .Chart.Name }}"
           {{- if .Values.extraEnvVars }}
           {{- include "common.tplvalues.render" (dict "value" .Values.extraEnvVars "context" $) | nindent 8 }}
           {{- end }}

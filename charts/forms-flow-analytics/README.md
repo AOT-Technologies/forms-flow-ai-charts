@@ -94,7 +94,7 @@ sidecars:
         subPath: nginx.conf
 ```
 ## Path Update
-The `Forms-flow-analytics` can now be accessed at the `/redash` route. Ensure that all configurations and requests reference this updated path.
+The `Forms-flow-analytics` can now be accessed at the `/redash` route (`server.env.SCRIPT_NAME: "/redash"` is set by default, with `server.livenessProbe` and `server.readinessProbe` on `/redash/ping`, and nginx redirecting `/redash` to `/redash/`). Ensure that all configurations and requests reference this updated path.
 
 For example:
 

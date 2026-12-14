@@ -1,0 +1,13 @@
+apiVersion: v2
+name: forms-flow-offline-worker
+description: "Takes offline form submissions from the queue and saves them with the API's code."
+icon: "https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png"
+version: 8.5.0
+type: application
+appVersion: "v8.4.0"
+dependencies:
+- name: common
+  repository: https://charts.bitnami.com/bitnami
+  tags:
+  - bitnami-common
+  version: 2.27.0
