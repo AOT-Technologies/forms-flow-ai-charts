@@ -57,11 +57,6 @@ keycloak:
         -Dkeycloak.profile.feature.scripts=enabled
         -Dkeycloak.profile.feature.upload_scripts=enabled
         -Djava.net.preferIPv4Stack=true
-    - name: FF_ADMIN_API_URL
-      valueFrom:
-        configMapKeyRef:
-          name: forms-flow-ai
-          key: FORMSFLOW_ADMIN_URL
     - name: FF_KEYCLOAK_PUBLIC_URL
       valueFrom:
         configMapKeyRef:
