@@ -1,5 +1,5 @@
 # Changelog
-## v8.4.2
+## v8.4.3
 ### Added
   New chart: Redis (service redis-exporter), moved out of chart
   forms-flow-ai (values section redisExporter). Same image, command,

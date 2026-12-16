@@ -15,11 +15,11 @@ dependencies:
   - name: forms-flow-idm
     condition: forms-flow-idm.enabled
     repository: "file://../forms-flow-idm"
-    version: v8.4.2
+    version: v8.4.3
   - name: redis-exporter
     condition: redis-exporter.enabled
     repository: "file://../redis-exporter"
-    version: v8.4.2
-version: v8.4.2
+    version: v8.4.3
+version: v8.4.3
 appVersion: "v7.3.1"
 icon: "https://raw.githubusercontent.com/AOT-Technologies/forms-flow-ai/develop/.images/logo.png"
