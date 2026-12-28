@@ -154,11 +154,6 @@ spec:
               secretKeyRef:
                 key: FORMIO_JWT_SECRET
                 name: "{{ .Values.formsflow.secret }}"
-          - name: REACT_APP_MT_ADMIN_BASE_URL
-            valueFrom:
-              configMapKeyRef:
-                key: FORMSFLOW_ADMIN_BASE
-                name: "{{ .Values.formsflow.configmap }}"
           - name: REACT_APP_MULTI_TENANCY_ENABLED
             valueFrom:
               configMapKeyRef:

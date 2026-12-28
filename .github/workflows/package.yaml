@@ -4,13 +4,18 @@ on:
   push:
     branches:
       - master
+      - release/**
+  workflow_dispatch:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -23,10 +28,52 @@ jobs:
         uses: azure/setup-helm@v4.2.0
         with:
           version: latest
-      
-      - name: Package Formsflow 
+
+      - name: Package Formsflow
         uses: helm/chart-releaser-action@v1.6.0
         with:
           charts_dir: charts
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+
+  package-oci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4.2.0
+        with:
+          version: latest
+
+      - name: Login to GitHub Container Registry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build dependencies and push charts to GHCR
+        run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          mkdir -p .helm-packages
+          for chart in charts/redis-exporter charts/forms-flow-idm; do
+            helm dependency update "$chart"
+            helm package "$chart" -d .helm-packages
+          done
+          for chart in charts/*/; do
+            chart="${chart%/}"
+            if [ "$chart" = "charts/redis-exporter" ] || [ "$chart" = "charts/forms-flow-idm" ]; then
+              continue
+            fi
+            helm dependency update "$chart"
+            helm package "$chart" -d .helm-packages
+          done
+          for pkg in .helm-packages/*.tgz; do
+            helm push "$pkg" "oci://ghcr.io/${REPO_LOWER}"
+          done
