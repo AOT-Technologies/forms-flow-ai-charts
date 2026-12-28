@@ -1,0 +1,54 @@
+name: PR Review Agent
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+    branches:
+      - develop
+      - master
+      - release/**
+  issue_comment:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  pr_agent_job:
+    if: |
+      (github.event_name == 'pull_request_target') || 
+      (github.event_name == 'issue_comment' && github.event.sender.type != 'Bot')
+    runs-on: ubuntu-latest
+    name: Run PR Agent on every PR event or issue comment
+    # Usually about a minute. The limit leaves room for config.ai_timeout (600 s a call).
+    timeout-minutes: 30
+    # A new push to the pull request cancels the review of the previous push. Each
+    # comment gets its own group, so a comment never cancels a review or another
+    # comment's command.
+    concurrency:
+      group: pr-agent-${{ github.event_name == 'pull_request_target' && format('pr-{0}', github.event.pull_request.number) || format('comment-{0}', github.event.comment.id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
+    steps:
+      - name: PR Agent action step
+        id: pragent
+        uses: qodo-ai/pr-agent@4a2b24906ae6a368e29b6434b5cd1efe68ba4246 # main as of 2026-11-09 (no release tag; bump by hand)
+        env:
+          OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # --- Model selection (pinned so an upstream default bump cannot change cost silently) ---
+          config.model: "gpt-6.1-sol" # primary model for /review and /improve
+          config.fallback_models: "gpt-6-luna" # comma-separated; used only after retries on the primary fail
+          config.model_weak: "gpt-6-luna" # cheap model for /describe, /ask, /update_changelog
+          # --- Cost controls ---
+          config.reasoning_effort: "low" # default is medium; reasoning tokens are billed as output
+          litellm.extra_body: '{"service_tier": "flex"}' # OpenAI Flex tier: 50% off, slower; fine for CI
+          config.ai_timeout: "600" # seconds per AI call; raised from 120 so Flex latency does not trigger fallback
+          # --- Context ---
+          config.max_model_tokens: "250000" # prompt cap, default 32000; keep below 272K to avoid OpenAI long-context pricing
+          # --- Observability ---
+          config.output_run_details: "true" # appends model, token count and call count to each PR comment
+          github_action_config.auto_review: "true" # enable\disable auto review
+          github_action_config.auto_describe: "true" # enable\disable auto describe
+          github_action_config.auto_improve: "true" # enable\disable auto improve
+          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "review_requested", "synchronize"]'
