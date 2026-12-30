@@ -1,6 +1,30 @@
 
 ---
 Domain: #<DEFINE_ME>
+## Edition of the formsflow.ai images.
+##   ee  one Keycloak client and one generated secret per service.
+##   ce  the Community Edition realm is not hardened yet: every service uses the forms-flow-bpm client, and you
+##       must pass that realm's secret as forms-flow-bpm.clientsecret.
+edition: ee
+## Keycloak client secrets. They are kept in their own Secret, with these keys:
+##   KEYCLOAK_BPM_CLIENT_SECRET, KEYCLOAK_WEBAPI_CLIENT_SECRET, KEYCLOAK_GATEWAY_CLIENT_SECRET,
+##   KEYCLOAK_MCP_CLIENT_SECRET, KEYCLOAK_ADMIN_CLIENT_SECRET, KEYCLOAK_TENANT_BPM_CLIENT_SECRET
+keycloakClients:
+  ## Name of a Secret that you created with those keys. Then the chart creates none.
+  ## Required when the manifests are rendered without access to the cluster (helm template, Argo CD, Flux):
+  ## the chart could not see the Secret it made before and would generate new values at every render.
+  existingSecret: ""
+  ## Name of the Secret that the chart creates. It is generated once and never changed or deleted by Helm.
+  ## The other formsflow.ai charts read it as formsflow.keycloakClientsSecret.
+  secretName: forms-flow-ai-keycloak-clients
+  ## A render that cannot see the cluster stops instead of generating the client secrets and the websocket key
+  ## again (they would change at every render). true accepts new values at every render, e.g. to inspect the
+  ## output of helm template. With GitOps, set existingSecret and websocket_encrypt_key or
+  ## websocketKeyExistingSecret instead.
+  allowRenderWithoutCluster: false
+  webapiClientId: forms-flow-webapi
+  mcpClientId: forms-flow-mcp
+  adminClientId: forms-flow-admin
 commonLabels: {}
 formsflowdb:
   postgresql:
@@ -12,7 +36,8 @@ formsflowdb:
       postgresql: 5432
 forms-flow-bpm:
   clientid: "forms-flow-bpm"
-  clientsecret: "e4bdbd25-1467-4f7f-b993-bc4b1944c943"
+  ## Only for edition: ce. The secret of the forms-flow-bpm client in the Community Edition realm.
+  clientsecret: ""
   service:
     name: forms-flow-bpm
     port: "8080"
@@ -237,7 +262,14 @@ mongodb:
       enabled: false
       runAsUser: 1001
 
-websocket_encrypt_key: "FormsFlow.AI"
+## Key with which forms-flow-bpm encrypts the token on the BPM socket. Leave empty: it is generated once and
+## kept on upgrades. A value published by earlier releases is replaced. Renders without the cluster (helm
+## template, Argo CD, Flux) cannot keep it: set it here, use websocketKeyExistingSecret, or see
+## keycloakClients.allowRenderWithoutCluster.
+websocket_encrypt_key: ""
+## Name of a Secret that you manage with the key WEBSOCKET_ENCRYPT_KEY. Then Secret forms-flow-ai has no
+## websocket key; set forms-flow-bpm's formsflow.websocketKeySecret to the same name.
+websocketKeyExistingSecret: ""
 insight_api_key: ""
 redis_host: ""
 redis_port: ""

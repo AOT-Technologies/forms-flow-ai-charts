@@ -598,6 +598,9 @@ camunda:
   websocket:
     messageType: TASK_EVENT #WEBSOCKET_MESSAGE_TYPE
     securityOrigin:   #WEBSOCKET_SECURITY_ORIGIN
+    # WEBSOCKET_CLIENT_IDS: Keycloak clients that may open the task-event socket, comma-separated. It must contain
+    # the process gateway's BPM_CLIENT_ID; otherwise BPM refuses the gateway and live task events stop.
+    clientIds: forms-flow-process-gateway
   ExternalDatabase:
     ExistingDatabaseHostKey: ""
     ExistingDatabasePortKey: ""
@@ -638,4 +641,7 @@ mail:
 formsflow:
   configmap: forms-flow-ai # name of formsflow.ai configmap
   secret: forms-flow-ai #name of formsflow.ai secret
+  keycloakClientsSecret: forms-flow-ai-keycloak-clients # Secret with the Keycloak client secrets (forms-flow-ai chart)
+  # Secret with WEBSOCKET_ENCRYPT_KEY, when forms-flow-ai has websocketKeyExistingSecret set. Empty: the secret above.
+  websocketKeySecret: ""
 waitFor: "${CAMUNDA_DATABASE_SERVICE_NAME}:${CAMUNDA_DATABASE_PORT}"

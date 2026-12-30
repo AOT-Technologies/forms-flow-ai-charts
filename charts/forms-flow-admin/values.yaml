@@ -574,6 +574,7 @@ ExternalDatabase:
 formsflow:
   configmap: forms-flow-ai # name of formsflow.ai configmap
   secret: forms-flow-ai #name of formsflow.ai secret
+  keycloakClientsSecret: forms-flow-ai-keycloak-clients # Secret with the Keycloak client secrets (forms-flow-ai chart)
   analytics: forms-flow-analytics #name of analytics component
 
 stripeWebhookSecret: ""

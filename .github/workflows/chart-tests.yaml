@@ -1,0 +1,53 @@
+name: Chart Tests
+
+# Lints every chart and checks what the security-relevant templates render (scripts/test-charts.sh),
+# and fails when a published Keycloak client secret is in a tracked file again
+# (scripts/check-published-secrets.sh).
+#
+# To enforce: Settings -> Branches (or Rulesets) -> require the "Charts" and "Published secrets"
+# status checks. Do NOT add `paths:` filters: a required check that never runs blocks every pull
+# request that does not match them.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - master
+      - staging/QA
+
+permissions:
+  contents: read
+
+jobs:
+  charts:
+    name: Charts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4.2.0
+        with:
+          version: v3.17.3
+
+      - name: Lint and render checks
+        run: bash scripts/test-charts.sh
+
+  published-secrets:
+    name: Published secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check tracked files
+        run: bash scripts/check-published-secrets.sh

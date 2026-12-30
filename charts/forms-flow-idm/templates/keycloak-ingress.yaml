@@ -1,0 +1,38 @@
+{{- if .Values.keycloak.ingress.enabled }}
+{{- $host := tpl (.Values.keycloak.ingress.hostname | toString) . }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "forms-flow-idm.keycloak.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "forms-flow-idm.keycloak.labels" . | nindent 4 }}
+  {{- with .Values.keycloak.ingress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.keycloak.ingress.ingressClassName }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: {{ include "forms-flow-idm.keycloak.path" . }}/
+            pathType: {{ .Values.keycloak.ingress.pathType }}
+            backend:
+              service:
+                name: {{ include "forms-flow-idm.keycloak.fullname" . }}
+                port:
+                  name: http
+  {{- if or .Values.keycloak.ingress.tls .Values.keycloak.ingress.extraTls }}
+  tls:
+    {{- if .Values.keycloak.ingress.tls }}
+    - hosts:
+        - {{ $host | quote }}
+      secretName: {{ printf "%s-tls" $host }}
+    {{- end }}
+    {{- with .Values.keycloak.ingress.extraTls }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+{{- end }}

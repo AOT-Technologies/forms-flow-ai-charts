@@ -18,9 +18,13 @@ spec:
     metadata:
       labels: {{- include "common.labels.standard" ( dict "customLabels" $podLabels "context" $ ) | nindent 8 }}
       annotations:
-        checksum/mail-configmap: {{ include (print $.Template.BasePath "/mail-configmap.yaml") . | sha256sum }}      
+        checksum/mail-configmap: {{ include (print $.Template.BasePath "/mail-configmap.yaml") . | sha256sum }}
+        # Restarts the pods when the websocket key changed and `helm upgrade` runs. It is empty without a cluster.
+        checksum/websocket-key: {{ index ((lookup "v1" "Secret" (include "common.names.namespace" .) (.Values.formsflow.websocketKeySecret | default .Values.formsflow.secret)).data | default dict) "WEBSOCKET_ENCRYPT_KEY" | default "" | sha256sum }}
         {{- if not .Values.existingSecret  }}
         checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        # Restarts the pods when a client secret changed and `helm upgrade` runs. It is empty without a cluster.
+        checksum/keycloak-clients: {{ (lookup "v1" "Secret" (include "common.names.namespace" .) .Values.formsflow.keycloakClientsSecret).data | default dict | toJson | sha256sum }}
         {{- end }}
         {{- if (include "forms-flow-bpm.createConfigmap" .) }}
         checksum/configuration: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -209,8 +213,8 @@ spec:
         - name: KEYCLOAK_CLIENTSECRET
           valueFrom:
             secretKeyRef:
-              key: KEYCLOAK_CLIENTSECRET
-              name: "{{ .Values.formsflow.secret }}"
+              key: KEYCLOAK_BPM_CLIENT_SECRET
+              name: "{{ .Values.formsflow.keycloakClientsSecret }}"
         - name: MAIL_CONFIG
           value: /app/mail-config.properties
         - name: CAMUNDA_FORMBUILDER_PIPELINE_BPM_URL
@@ -242,7 +246,10 @@ spec:
           valueFrom:
             secretKeyRef:
               key: WEBSOCKET_ENCRYPT_KEY
-              name: "{{ .Values.formsflow.secret }}"
+              name: "{{ .Values.formsflow.websocketKeySecret | default .Values.formsflow.secret }}"
+        # Set here, not in the ConfigMap, so that a change restarts the pods.
+        - name: WEBSOCKET_CLIENT_IDS
+          value: {{ .Values.camunda.websocket.clientIds | quote }}
         - name: DATA_ANALYSIS_URL
           valueFrom:
             configMapKeyRef:

@@ -212,6 +212,7 @@ https://<HOSTNAME>/camunda
 | `camunda.historyLevel`                    | History level setting for Camunda                                                               | `auto`                      |
 | `camunda.securityOrigin`                  | Allowed security origin for the application                                                     | `'*'`                       |
 | `camunda.logLevel`                        | Logging level for Camunda                                                                      | `INFO`                      |
+| `camunda.websocket.clientIds`             | Keycloak clients that may open the task-event socket (`WEBSOCKET_CLIENT_IDS`), comma-separated. Must contain the process gateway's `BPM_CLIENT_ID`. With `--set`, escape the comma: `a\,b` | `forms-flow-process-gateway` |
 | `mail.protocol`                  | The protocol used for mail configuration.                                                           | `smtp`                      |
 | `mail.from`                      | The sender's email address.                                                                          | `<DEFINE_ME>`               |
 | `mail.password`                  | Password for the email account.                                                                      | `<DEFINE_ME>`               |
@@ -232,6 +233,7 @@ https://<HOSTNAME>/camunda
 | `mail.attachment.path`           | Path where attachments will be saved.                                                                | `attachments`               |
 | `formsflow.configmap`           | Name of the FormsFlow configuration map.                                                             | `forms-flow-ai`             |
 | `formsflow.secret`               | Name of the FormsFlow secret.                                                                        | `forms-flow-ai`             |
+| `formsflow.keycloakClientsSecret` | Name of the Secret with the Keycloak client secrets (forms-flow-ai chart) | `forms-flow-ai-keycloak-clients` |
 | `waitFor`                        | Service and port to wait for before starting.                                                       | `${CAMUNDA_DATABASE_SERVICE_NAME}:${CAMUNDA_DATABASE_PORT}` |
 |`ClientConnectionTimeOut`         | conection timeout for the component  |`5000`                             |
 |`DataBufferSize`                  | value of data buffersize             |`2`                                |

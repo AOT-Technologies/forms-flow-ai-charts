@@ -187,6 +187,7 @@ https://<HOSTNAME>/webapi
 | `autoscaling.behavior.scaleDown.policies` | HPA scaling policies when scaling down                                                           | `[ { type: Pods, value: 1, periodSeconds: 300 } ]` |
 | `formsflow.configmap`           | Name of formsflow.ai configmap                                                                       | `forms-flow-ai`             |
 | `formsflow.secret`              | Name of formsflow.ai secret                                                                          | `forms-flow-ai`             |
+| `formsflow.keycloakClientsSecret` | Name of the Secret with the Keycloak client secrets (forms-flow-ai chart) | `forms-flow-ai-keycloak-clients` |
 |FormioJWTExpire                 | values for jwtExpire                         |`240`                        |
 
 
